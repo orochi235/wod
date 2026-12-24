@@ -69,10 +69,32 @@ describe('assignColors', () => {
     expect(segments[1].color).not.toBe(authored)
   })
 
-  it('falls back to the wrapping palette when every swatch is taken', () => {
+  it.each([7, 8, 9, 12, 13, 20])('gives no two touching wedges of %i one swatch', (count) => {
+    const wedges = Array.from({ length: count }, (_, i) => segment(`w${i}`))
+    const fills = assignColors(wedges, NO_ORIGINS, fresh).segments.map((s) => s.color)
+    fills.forEach((fill, i) => {
+      expect(fill).not.toBe(fills[(i + 1) % count])
+    })
+  })
+
+  it('repeats a swatch as far around the wheel as it can', () => {
     const many = DEFAULT_PALETTE.map((_, i) => segment(`w${i}`))
     const { segments } = assignColors([...many, segment('extra')], NO_ORIGINS, fresh)
-    expect(segments[segments.length - 1].color).toBe(DEFAULT_PALETTE[0])
+    // Seven around: wedges 2 and 3 are each three steps from the seventh.
+    expect(segments[6].color).toBe(DEFAULT_PALETTE[2])
+  })
+
+  it('repeats a wedge on the wheel before one still exiting', () => {
+    const roster = DEFAULT_PALETTE.map((_, i) => segment(`w${i}`))
+    const first = assignColors(roster, NO_ORIGINS, fresh)
+    const exiting = first.segments[2].color
+    // w2 has left but is still drawn, and its slot has two arrivals to fill.
+    const next = [...roster.filter((s) => s.id !== 'w2'), segment('dan'), segment('eve')]
+    const { segments } = assignColors(next, NO_ORIGINS, {
+      previous: first.colors,
+      retained: new Set(['w2']),
+    })
+    expect(segments.map((s) => s.color)).not.toContain(exiting)
   })
 
   it('does not mutate the previous map', () => {

@@ -1,5 +1,5 @@
 import type { Origin } from '../compose/types'
-import { DEFAULT_PALETTE, paletteColor } from './palette'
+import { DEFAULT_PALETTE } from './palette'
 import type { Segment } from './types'
 
 export type ColorContext = {
@@ -26,6 +26,36 @@ export type ColorState = {
 export const EMPTY_COLOR_STATE: ColorState = {
   previous: new Map(),
   retained: new Set(),
+}
+
+/**
+ * The swatch to repeat for the wedge at `index`: the one whose nearest holder is
+ * furthest around the wheel, so a repeat never touches its original while the
+ * palette holds more than two colors. A swatch on a wedge still exiting comes last.
+ */
+function repeatSwatch(
+  index: number,
+  /** Colors in draw order; a wedge not reached yet has none. */
+  fills: readonly (string | undefined)[],
+  exiting: ReadonlySet<string>,
+): string {
+  let best = DEFAULT_PALETTE[0]
+  let bestScore = -1
+  for (const swatch of DEFAULT_PALETTE) {
+    let score = fills.length
+    fills.forEach((fill, at) => {
+      if (fill !== swatch) return
+      const steps = Math.abs(at - index)
+      score = Math.min(score, steps, fills.length - steps)
+    })
+    // An exiting wedge's swatch beats only one that touches, whose score is 1.
+    if (exiting.has(swatch)) score = Math.min(score, 1.5)
+    if (score > bestScore) {
+      best = swatch
+      bestScore = score
+    }
+  }
+  return best
 }
 
 /**
@@ -75,7 +105,15 @@ export function assignColors(
     }
   })
 
-  const out = segments.map((segment) => {
+  const exiting = new Set<string>()
+  for (const [id, color] of colors) {
+    if (!present.has(id)) exiting.add(color)
+  }
+  const fills = segments.map(
+    (segment) => segment.color ?? chosen.get(segment.id) ?? colors.get(segment.id),
+  )
+
+  const out = segments.map((segment, index) => {
     if (segment.color !== undefined) return segment
     const picked = chosen.get(segment.id)
     if (picked !== undefined) {
@@ -84,7 +122,9 @@ export function assignColors(
     }
     let color = colors.get(segment.id)
     if (color === undefined) {
-      color = DEFAULT_PALETTE.find((swatch) => !taken.has(swatch)) ?? paletteColor(colors.size)
+      color =
+        DEFAULT_PALETTE.find((swatch) => !taken.has(swatch)) ?? repeatSwatch(index, fills, exiting)
+      fills[index] = color
       colors.set(segment.id, color)
       taken.add(color)
     }
