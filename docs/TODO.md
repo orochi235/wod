@@ -14,9 +14,6 @@
 - **Nothing reads the wheel mix's `dark` channel** since the clicker kept ticking in the dark (`0934914`).
   Either something should paint it or the voice goes. (from the blits migration)
 
-- **`RecipeForm` shows a slider whose param is unset at the field's `min`,** not at the value the recipe runs
-  with: a fly transition stored with `params: {}` reads "Distance (radii)" as -1. (from the blits migration)
-
 - **The wedge panel is machinery with no user.** The `wof` look turned `panel` off (the gloss plate over each
   wedge), so `panelPath`, `.wheel__panel`, `metrics.panel` and their tests are now reachable only by a look
   that does not exist. Either a second look wants it or it goes; nothing in between is worth carrying. (from

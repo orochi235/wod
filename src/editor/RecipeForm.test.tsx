@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { wedgeIndexOf } from '../compose/compose'
+import { fly } from '../transition/transitions/fly'
 import { recolor } from '../tricks/recipes/recolor'
 import { takeover } from '../tricks/recipes/takeover'
 import type { TrickParams } from '../tricks/types'
@@ -29,6 +30,7 @@ function ControlledRecipeForm({
   return (
     <RecipeForm
       fields={takeover.fields}
+      defaults={takeover.defaults}
       params={params}
       segments={segments}
       onChange={(next) => {
@@ -44,6 +46,7 @@ describe('RecipeForm', () => {
     render(
       <RecipeForm
         fields={takeover.fields}
+        defaults={takeover.defaults}
         params={takeover.defaults}
         segments={segments}
         onChange={vi.fn()}
@@ -73,6 +76,7 @@ describe('RecipeForm', () => {
     render(
       <RecipeForm
         fields={takeover.fields}
+        defaults={takeover.defaults}
         params={takeover.defaults}
         segments={segments}
         onChange={onChange}
@@ -93,6 +97,7 @@ describe('RecipeForm', () => {
     render(
       <RecipeForm
         fields={recolor.fields}
+        defaults={recolor.defaults}
         params={recolor.defaults}
         segments={segments}
         onChange={vi.fn()}
@@ -107,6 +112,7 @@ describe('RecipeForm', () => {
     render(
       <RecipeForm
         fields={recolor.fields}
+        defaults={recolor.defaults}
         params={recolor.defaults}
         segments={segments}
         onChange={vi.fn()}
@@ -126,6 +132,7 @@ describe('RecipeForm', () => {
     render(
       <RecipeForm
         fields={takeover.fields}
+        defaults={takeover.defaults}
         params={params}
         segments={segments}
         onChange={onChange}
@@ -144,6 +151,7 @@ describe('RecipeForm', () => {
     render(
       <RecipeForm
         fields={takeover.fields}
+        defaults={takeover.defaults}
         params={{ ...takeover.defaults, wedgeMode: 'existing' }}
         segments={segments}
         onChange={vi.fn()}
@@ -158,11 +166,28 @@ describe('RecipeForm', () => {
       <RecipeForm
         fields={[{ key: 'staggerMs', label: 'Stagger (ms)', kind: 'number', min: 0 }]}
         params={{ staggerMs: 40 }}
+        defaults={{}}
         segments={[]}
         onChange={onChange}
       />,
     )
     // The kit's number field is a text input, so its value reads back as a string.
     expect(screen.getByLabelText('Stagger (ms)')).toHaveValue('40')
+  })
+  it('shows a control whose param is unset at the value it runs with', () => {
+    render(
+      <RecipeForm
+        fields={fly.fields}
+        params={{}}
+        defaults={fly.defaults}
+        segments={[]}
+        onChange={vi.fn()}
+      />,
+    )
+    expect(
+      screen.getByLabelText('Distance (radii)', { selector: 'input[type="range"]' }),
+    ).toHaveValue('1.6')
+    expect(screen.getByLabelText('Duration (ms)')).toHaveValue('500')
+    expect(picker('Comes from')).toHaveTextContent('Its own side')
   })
 })

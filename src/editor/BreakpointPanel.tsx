@@ -95,6 +95,7 @@ export function BreakpointPanel({ breakpoints, wheelSlice, onChange }: Breakpoin
                 <RecipeForm
                   fields={layout.fields}
                   params={point.slice.params}
+                  defaults={{ ...layout.defaults, ...layout.unset }}
                   segments={[]}
                   onChange={(params: SliceParams) =>
                     replace(source, { ...point, slice: { ...point.slice, params } })

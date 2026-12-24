@@ -94,6 +94,7 @@ export function TrickLibrary({
                   <RecipeForm
                     fields={recipe.fields}
                     params={trick.params}
+                    defaults={recipe.defaults}
                     segments={segments}
                     onChange={(params) => replace(trick.id, { params })}
                   />

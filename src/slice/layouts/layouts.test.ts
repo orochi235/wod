@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createFit } from '../fit'
+import { SLICE_LIST } from '../registry'
 import type { Measure, SliceContext } from '../types'
 import { curved } from './curved'
 import { radial } from './radial'
@@ -67,5 +68,15 @@ describe('every layout', () => {
       const keys = layout.fields.map((field) => field.key).sort()
       expect(keys).toEqual(Object.keys(layout.defaults).sort())
     }
+  })
+})
+
+describe.each(SLICE_LIST)('$id with nothing set', (layout) => {
+  // The editor's controls read `defaults` and `unset`, so they have to describe the drawing.
+  it.each(['Sleve McDichael', '500'])('draws %s as its unset values say', (label) => {
+    const ctx = context({ segment: { id: 'a', label, weight: 1 }, arc: { start: 0, end: 0.4 } })
+    const drawn = layout.draw({}, ctx)
+    expect(drawn.length).toBeGreaterThan(0)
+    expect(drawn).toEqual(layout.draw({ ...layout.defaults, ...layout.unset }, ctx))
   })
 })

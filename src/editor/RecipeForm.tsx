@@ -23,18 +23,31 @@ const SELECTOR_LABELS: Record<SelectorToken, string> = {
   '@randomExternal': 'One random roster wedge',
 }
 
+function firstNumber(...values: unknown[]): number | undefined {
+  return values.find((value) => typeof value === 'number' && Number.isFinite(value)) as
+    | number
+    | undefined
+}
+
+function firstString(...values: unknown[]): string | undefined {
+  return values.find((value) => typeof value === 'string') as string | undefined
+}
+
 export type RecipeFormProps = {
   fields: Field[]
   params: TrickParams
+  /** What each param runs as while `params` leaves it out, so its control shows that value. */
+  defaults: TrickParams
   segments: Segment[]
   onChange: (params: TrickParams) => void
 }
 
-export function RecipeForm({ fields, params, segments, onChange }: RecipeFormProps) {
+export function RecipeForm({ fields, params, defaults, segments, onChange }: RecipeFormProps) {
   const set = (key: string, value: unknown) => onChange({ ...params, [key]: value })
 
   const row = (field: Field) => {
     const value = params[field.key]
+    const fallback = defaults[field.key]
 
     switch (field.kind) {
       case 'slider':
@@ -45,7 +58,7 @@ export function RecipeForm({ fields, params, segments, onChange }: RecipeFormPro
             min={field.min}
             max={field.max}
             step={field.step}
-            value={typeof value === 'number' ? value : field.min}
+            value={firstNumber(value, fallback) ?? field.min}
             onChange={(next) => set(field.key, next)}
           />
         )
@@ -57,7 +70,7 @@ export function RecipeForm({ fields, params, segments, onChange }: RecipeFormPro
             label={field.label}
             min={field.min}
             max={field.max}
-            value={typeof value === 'number' ? value : 0}
+            value={firstNumber(value, fallback) ?? 0}
             onChange={(next) => set(field.key, next)}
           />
         )
@@ -67,7 +80,7 @@ export function RecipeForm({ fields, params, segments, onChange }: RecipeFormPro
             kind="color"
             key={field.key}
             label={field.label}
-            value={typeof value === 'string' && value !== '' ? value : '#888888'}
+            value={firstString(value, fallback) || '#888888'}
             onChange={(next) => set(field.key, next)}
           />
         )
@@ -77,7 +90,7 @@ export function RecipeForm({ fields, params, segments, onChange }: RecipeFormPro
             kind="string"
             key={field.key}
             label={field.label}
-            value={typeof value === 'string' ? value : ''}
+            value={firstString(value, fallback) ?? ''}
             onChange={(next) => set(field.key, next)}
           />
         )
@@ -86,7 +99,7 @@ export function RecipeForm({ fields, params, segments, onChange }: RecipeFormPro
           <FontField
             key={field.key}
             label={field.label}
-            value={typeof value === 'string' && value !== '' ? value : undefined}
+            value={firstString(value, fallback) || undefined}
             onChange={(next) => set(field.key, next ?? '')}
           />
         )
@@ -96,7 +109,7 @@ export function RecipeForm({ fields, params, segments, onChange }: RecipeFormPro
             kind="boolean"
             key={field.key}
             label={field.label}
-            value={value === true}
+            value={(value ?? fallback) === true}
             onChange={(next) => set(field.key, next)}
           />
         )
@@ -107,7 +120,7 @@ export function RecipeForm({ fields, params, segments, onChange }: RecipeFormPro
             key={field.key}
             label={field.label}
             options={field.options}
-            value={typeof value === 'string' ? value : (field.options[0]?.value ?? '')}
+            value={firstString(value, fallback) ?? field.options[0]?.value ?? ''}
             onChange={(next) => set(field.key, next)}
           />
         )

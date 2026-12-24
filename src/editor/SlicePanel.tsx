@@ -28,6 +28,8 @@ export function SlicePanel({ slice, onChange }: SlicePanelProps) {
     onChange({ ...slice, params })
   }
 
+  const unset = { ...layout?.defaults, ...layout?.unset }
+
   // Two panels, split by what a field decides: how the wedge is laid out, or
   // what is set on it. A layout's own knobs are the first kind; a list of parts
   // is the second, and it is long enough to bury the first if they share a box.
@@ -48,12 +50,24 @@ export function SlicePanel({ slice, onChange }: SlicePanelProps) {
           onChange={choose}
         />
         {slice && shape.length > 0 ? (
-          <RecipeForm fields={shape} params={slice.params} segments={[]} onChange={edit} />
+          <RecipeForm
+            fields={shape}
+            params={slice.params}
+            defaults={unset}
+            segments={[]}
+            onChange={edit}
+          />
         ) : null}
       </PropertyPanel>
       {slice && contents.length > 0 ? (
         <PropertyPanel title="On the slice" className="editor__center-panel">
-          <RecipeForm fields={contents} params={slice.params} segments={[]} onChange={edit} />
+          <RecipeForm
+            fields={contents}
+            params={slice.params}
+            defaults={unset}
+            segments={[]}
+            onChange={edit}
+          />
         </PropertyPanel>
       ) : null}
     </>

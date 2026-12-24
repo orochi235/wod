@@ -62,6 +62,7 @@ export function TransitionPanel({ transitions, onChange }: TransitionPanelProps)
               <RecipeForm
                 fields={transition.fields}
                 params={armed.params}
+                defaults={transition.defaults}
                 segments={[]}
                 onChange={edit(moment)}
               />

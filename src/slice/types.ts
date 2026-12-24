@@ -173,7 +173,10 @@ export type SliceLayout = {
   /** Structural. "Text curves along the arc", never "the fancy one". */
   name: string
   description: string
+  /** What choosing the layout in the editor writes. */
   defaults: SliceParams
+  /** What an absent param draws as, where that is not its `defaults` value. */
+  unset?: SliceParams
   fields: Field[]
   /** Pure. The only thing that affects what gets drawn. */
   draw(params: SliceParams, ctx: SliceContext): SliceElement[]

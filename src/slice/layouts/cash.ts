@@ -69,6 +69,8 @@ export const cash: SliceLayout = {
     outer: 0.84,
     markSize: 15,
   },
+  // The theme's own face.
+  unset: { font: '' },
   fields: FIELDS,
   draw(params, ctx) {
     return partsOf(params).flatMap((part) => typeset(part, ctx))
