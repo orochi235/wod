@@ -30,12 +30,43 @@ describe('PresetIo', () => {
     expect(onImport.mock.calls[0][0].name).toBe('beer')
   })
 
-  it('falls back to the default rather than throwing on a malformed file', async () => {
+  const importing = async (content: string, showExport = true) => {
     const onImport = vi.fn()
-    render(<PresetIo preset={DEFAULT_PRESET} onImport={onImport} showExport={true} />)
-    const file = new File(['{not json'], 'p.json', { type: 'application/json' })
+    render(<PresetIo preset={DEFAULT_PRESET} onImport={onImport} showExport={showExport} />)
+    const file = new File([content], 'p.json', { type: 'application/json' })
     await userEvent.upload(screen.getByLabelText(/import/i), file)
-    await waitFor(() => expect(onImport).toHaveBeenCalledWith(DEFAULT_PRESET))
+    return onImport
+  }
+
+  it('refuses a file it cannot read, saying why, and leaves the show alone', async () => {
+    const onImport = await importing('{not json')
+    const dialog = await screen.findByRole('alertdialog')
+    expect(dialog).toHaveTextContent('Couldn’t read p.json. It isn’t JSON.')
+    await userEvent.click(screen.getByRole('button', { name: 'OK' }))
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
+    expect(onImport).not.toHaveBeenCalled()
+  })
+
+  it('lists what a file would lose, and loads it only when told to', async () => {
+    const onImport = await importing(JSON.stringify({ ...DEFAULT_PRESET, theme: 'neon' }))
+    expect(await screen.findByRole('alertdialog')).toHaveTextContent('theme left out: "neon"')
+    expect(onImport).not.toHaveBeenCalled()
+    await userEvent.click(screen.getByRole('button', { name: 'Import anyway' }))
+    expect(onImport).toHaveBeenCalledWith(DEFAULT_PRESET)
+  })
+
+  it('drops the file on Cancel', async () => {
+    const onImport = await importing(JSON.stringify({ ...DEFAULT_PRESET, theme: 'neon' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Cancel' }))
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
+    expect(onImport).not.toHaveBeenCalled()
+  })
+
+  it('says nothing of tricks in a locked editor', async () => {
+    const tricks = [{ id: 't1', name: 'Rig it', recipe: 'gone', params: {}, enabled: true }]
+    const onImport = await importing(JSON.stringify({ ...DEFAULT_PRESET, tricks }), false)
+    await waitFor(() => expect(onImport).toHaveBeenCalled())
+    expect(screen.queryByText(/Rig it/)).not.toBeInTheDocument()
   })
 
   it('loads a sample, and hands over a copy of it', async () => {

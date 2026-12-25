@@ -1,5 +1,8 @@
+import { Button, Dialog } from '@weasel-js/ui'
+import { useState } from 'react'
+import { type Repair, repairsOf } from '../preset/repairs'
 import { getSample, SAMPLES } from '../preset/samples'
-import { parsePreset } from '../preset/storage'
+import { decodePreset, parsePreset } from '../preset/storage'
 import type { Preset } from '../preset/types'
 
 export type PresetIoProps = {
@@ -9,8 +12,27 @@ export type PresetIoProps = {
   showExport: boolean
 }
 
+/** The parts of a preset a locked editor doesn't admit to. */
+const HIDDEN = new Set(['tricks', 'branches', 'spin'])
+
+/** A file read for import and not yet loaded: one that can't be, or one that would lose something. */
+type Held = { file: string } & ({ refused: string } | { preset: Preset; repairs: Repair[] })
+
 export function PresetIo({ preset, onImport, showExport }: PresetIoProps) {
   const json = JSON.stringify(preset, null, 2)
+  const [held, setHeld] = useState<Held | null>(null)
+
+  const importFile = async (file: File) => {
+    const decoded = decodePreset(await file.text())
+    if ('refused' in decoded) return setHeld({ file: file.name, refused: decoded.refused })
+    const { preset: read, authored } = decoded
+    const repairs = repairsOf(authored, read).filter(
+      ({ path }) => showExport || !HIDDEN.has(path[0]),
+    )
+    if (repairs.length > 0) setHeld({ file: file.name, preset: read, repairs })
+    else onImport(read)
+  }
+
   const href = `data:application/json;charset=utf-8,${encodeURIComponent(json)}`
 
   return (
@@ -28,9 +50,7 @@ export function PresetIo({ preset, onImport, showExport }: PresetIoProps) {
           onChange={async (event) => {
             const file = event.target.files?.[0]
             if (!file) return
-            // Same defensive parser as load, so a hand-edited or stale file
-            // degrades instead of throwing.
-            onImport(parsePreset(await file.text()))
+            await importFile(file)
             event.target.value = ''
           }}
         />
@@ -57,6 +77,49 @@ export function PresetIo({ preset, onImport, showExport }: PresetIoProps) {
           ))}
         </select>
       </label>
+      <Dialog
+        open={held !== null}
+        onOpenChange={(open) => {
+          if (!open) setHeld(null)
+        }}
+        role="alertdialog"
+        title={held && 'refused' in held ? 'Not imported' : 'Import with changes?'}
+        footer={
+          held && 'preset' in held ? (
+            <>
+              <Button onClick={() => setHeld(null)}>Cancel</Button>
+              <Button
+                onClick={() => {
+                  onImport(held.preset)
+                  setHeld(null)
+                }}
+              >
+                Import anyway
+              </Button>
+            </>
+          ) : (
+            <Button onClick={() => setHeld(null)}>OK</Button>
+          )
+        }
+      >
+        {held && 'refused' in held ? (
+          <p>
+            Couldn’t read {held.file}. {held.refused}
+          </p>
+        ) : null}
+        {held && 'preset' in held ? (
+          <>
+            <p>This editor can’t read all of {held.file}:</p>
+            <ul>
+              {held.repairs.map(({ path, what }) => (
+                <li key={`${path.join('/')} ${what}`}>
+                  <strong>{path.join(' › ')}</strong> {what}
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : null}
+      </Dialog>
     </div>
   )
 }

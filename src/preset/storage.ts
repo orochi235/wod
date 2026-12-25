@@ -38,7 +38,7 @@ export const PRESET_KEY = 'wod.preset.current'
  */
 export const UNREADABLE_PRESET_KEY = 'wod.preset.unreadable'
 
-function isRecord(value: unknown): value is Record<string, unknown> {
+export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
@@ -195,18 +195,15 @@ function readMotion(value: unknown): Motion {
   return motion
 }
 
-/** The v1 shape: a flat spin block with `fullSpins`, no target, no branches. */
-function migrateV1Spin(value: unknown): ScriptedSpin {
+/** The v1 shape: a flat spin block with `fullSpins`, no target, no branches. As the current one writes it. */
+function migrateV1Spin(value: unknown): Record<string, unknown> {
+  const { durationMs, fullSpins, easing } = isRecord(value) ? value : {}
+  return { motion: { durationMs, turns: fullSpins, easing } }
+}
+
+function readSpin(value: unknown): ScriptedSpin {
   const raw = isRecord(value) ? value : {}
-  return {
-    target: { kind: 'fair' },
-    motion: readMotion({
-      durationMs: raw.durationMs,
-      turns: raw.fullSpins,
-      direction: 'cw',
-      easing: raw.easing,
-    }),
-  }
+  return { target: readTarget(raw.target), motion: readMotion(raw.motion) }
 }
 
 /**
@@ -560,57 +557,58 @@ function readHub(value: unknown): Hub | undefined {
   return Object.keys(hub).length === 0 ? undefined : hub
 }
 
-export function parsePreset(raw: string | null): Preset {
-  if (raw === null) return DEFAULT_PRESET
+const VERSION = 5
 
+/** A preset's text read: what it holds beside what it said, in the current version's shape, or why it can't be read. */
+export type DecodedPreset =
+  { preset: Preset; authored: Record<string, unknown> } | { refused: string }
+
+export function decodePreset(raw: string): DecodedPreset {
   let data: unknown
   try {
     data = JSON.parse(raw)
   } catch {
-    return DEFAULT_PRESET
+    return { refused: 'It isn’t JSON.' }
   }
 
-  if (!isRecord(data)) return DEFAULT_PRESET
-  if (
-    data.version !== 1 &&
-    data.version !== 2 &&
-    data.version !== 3 &&
-    data.version !== 4 &&
-    data.version !== 5
-  ) {
-    return DEFAULT_PRESET
+  if (!isRecord(data) || typeof data.version !== 'number') return { refused: 'It isn’t a preset.' }
+  if (data.version > VERSION) {
+    return {
+      refused: `It was saved by a newer version of this editor (format ${data.version}; this one reads up to ${VERSION}).`,
+    }
   }
+  if (!Number.isInteger(data.version) || data.version < 1) return { refused: 'It isn’t a preset.' }
 
-  const segments = readSegments(data.segments)
-  const spin =
-    data.version === 1
-      ? migrateV1Spin(data.spin)
-      : {
-          target: readTarget(isRecord(data.spin) ? data.spin.target : undefined),
-          motion: readMotion(isRecord(data.spin) ? data.spin.motion : undefined),
-        }
-
+  const authored = data.version === 1 ? { ...data, spin: migrateV1Spin(data.spin) } : data
+  const segments = readSegments(authored.segments)
   // Read before the tricks, which validate against the namespaces it defines.
-  const feeds = readFeeds(data.feeds)
-  const pool = readPool(data.pool, segments)
+  const feeds = readFeeds(authored.feeds)
+  const pool = readPool(authored.pool, segments)
 
-  return {
-    version: 5,
-    name: typeof data.name === 'string' ? data.name : DEFAULT_PRESET.name,
+  const preset: Preset = {
+    version: VERSION,
+    name: typeof authored.name === 'string' ? authored.name : DEFAULT_PRESET.name,
     segments,
     feeds,
-    overrides: readOverrides(data.overrides),
-    tricks: readTricks(data.tricks, segments, feeds),
-    spin,
-    branches: readBranches(data.branches),
-    transitions: readTransitions(data.transitions),
-    slice: readSlice(data.slice),
-    breakpoints: readBreakpoints(data.breakpoints),
-    theme: readTheme(data.theme),
-    hub: readHub(data.hub),
-    background: readBackground(data.background),
+    overrides: readOverrides(authored.overrides),
+    tricks: readTricks(authored.tricks, segments, feeds),
+    spin: readSpin(authored.spin),
+    branches: readBranches(authored.branches),
+    transitions: readTransitions(authored.transitions),
+    slice: readSlice(authored.slice),
+    breakpoints: readBreakpoints(authored.breakpoints),
+    theme: readTheme(authored.theme),
+    hub: readHub(authored.hub),
+    background: readBackground(authored.background),
     ...(pool ? { pool } : {}),
   }
+  return { preset, authored }
+}
+
+/** Repairs what it can and never refuses: for what this browser stored, where a show has to come back whatever happened. */
+export function parsePreset(raw: string | null): Preset {
+  const decoded = raw === null ? null : decodePreset(raw)
+  return decoded && 'preset' in decoded ? decoded.preset : DEFAULT_PRESET
 }
 
 export function loadPreset(): Preset {
