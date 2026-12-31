@@ -1,4 +1,5 @@
 import { isHex } from '../color/hex'
+import { isRecord } from '../preset/read/fields'
 import type { ContentTransform, Frame, Orientation, PartContent, SlicePart } from './types'
 
 /** How many parts the editor offers. The data itself is uncapped. */
@@ -35,10 +36,6 @@ const TRANSFORMS: ContentTransform[] = [
 ]
 
 const DERIVED = ['weight', 'index', 'position'] as const
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
 
 function readContent(value: unknown): PartContent | null {
   if (!isRecord(value)) return null

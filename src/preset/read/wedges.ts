@@ -4,7 +4,7 @@ import { getSlice } from '../../slice/registry'
 import type { SliceInstance } from '../../slice/types'
 import { isSelectorToken } from '../../tricks/targets'
 import type { Media, Reveal, Segment } from '../../wheel/types'
-import { isRecord } from './fields'
+import { isRecord, readNonNegative, readPositive } from './fields'
 
 export function readMedia(value: unknown): Media | undefined {
   if (!isRecord(value)) return undefined
@@ -26,9 +26,8 @@ export function readReveal(value: unknown): Reveal | undefined {
   if (media !== undefined) reveal.media = media
   if (typeof value.sound === 'string') reveal.sound = value.sound
   if (value.effect !== undefined) reveal.effect = value.effect === 'confetti' ? 'confetti' : 'none'
-  if (typeof value.holdMs === 'number' && Number.isFinite(value.holdMs) && value.holdMs > 0) {
-    reveal.holdMs = value.holdMs
-  }
+  const holdMs = readPositive(value.holdMs)
+  if (holdMs !== undefined) reveal.holdMs = holdMs
   return reveal
 }
 
@@ -73,10 +72,7 @@ export function readSegments(value: unknown): Segment[] {
     // claiming a selector's id would be permanently unaddressable — every trick
     // naming it would expand to the token's whole set instead.
     if (isSelectorToken(entry.id)) continue
-    const weight =
-      typeof entry.weight === 'number' && Number.isFinite(entry.weight)
-        ? Math.max(0, entry.weight)
-        : 0
+    const weight = readNonNegative(entry.weight) ?? 0
     // Ids have to be unique: the wheel keys its arcs by segment id, and lookups
     // in spin and selection resolve to whichever duplicate comes first, so a
     // repeated id makes the pointer and the announced winner disagree.

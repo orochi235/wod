@@ -1,7 +1,7 @@
 import { MIN_CHURN_INTERVAL_MS } from '../../feed/simulated'
 import type { FeedConfig, FeedDefaults, ItemOverride } from '../../feed/types'
 import { DEFAULT_POLL_INTERVAL_MS, MIN_POLL_INTERVAL_MS } from '../../meet/poll'
-import { isRecord, readCount, readPositive, readUnitValue } from './fields'
+import { isRecord, readCount, readNonNegative, readPositive, readUnitValue } from './fields'
 import { readMedia, readReveal, readSlice } from './wedges'
 
 /**
@@ -18,10 +18,7 @@ const PROTO_KEY = '__proto__'
 
 function readFeedDefaults(value: unknown): FeedDefaults {
   const raw = isRecord(value) ? value : {}
-  const defaults: FeedDefaults = {
-    weight:
-      typeof raw.weight === 'number' && Number.isFinite(raw.weight) ? Math.max(0, raw.weight) : 1,
-  }
+  const defaults: FeedDefaults = { weight: readNonNegative(raw.weight) ?? 1 }
   if (typeof raw.color === 'string') defaults.color = raw.color
   return defaults
 }
@@ -58,7 +55,7 @@ export function readFeeds(value: unknown): FeedConfig[] {
           ? entry.pool.filter((name): name is string => typeof name === 'string')
           : [],
         autochurn: {
-          intervalMs: Math.max(MIN_CHURN_INTERVAL_MS, readPositive(autochurn.intervalMs, 2000)),
+          intervalMs: Math.max(MIN_CHURN_INTERVAL_MS, readPositive(autochurn.intervalMs) ?? 2000),
           targetSize: readCount(autochurn.targetSize, 6),
           volatility: readUnitValue(autochurn.volatility, 0.3),
         },
@@ -71,7 +68,7 @@ export function readFeeds(value: unknown): FeedConfig[] {
         conference: typeof entry.conference === 'string' ? entry.conference : '',
         intervalMs: Math.max(
           MIN_POLL_INTERVAL_MS,
-          readPositive(entry.intervalMs, DEFAULT_POLL_INTERVAL_MS),
+          readPositive(entry.intervalMs) ?? DEFAULT_POLL_INTERVAL_MS,
         ),
       }
     } else {
@@ -96,9 +93,8 @@ export function readOverrides(value: unknown): Record<string, ItemOverride> {
     const override: ItemOverride = {}
     if (raw.excluded === true) override.excluded = true
     if (typeof raw.label === 'string') override.label = raw.label
-    if (typeof raw.weight === 'number' && Number.isFinite(raw.weight)) {
-      override.weight = Math.max(0, raw.weight)
-    }
+    const weight = readNonNegative(raw.weight)
+    if (weight !== undefined) override.weight = weight
     if (typeof raw.color === 'string') override.color = raw.color
     const media = readMedia(raw.media)
     if (media !== undefined) override.media = media

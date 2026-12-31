@@ -2,14 +2,14 @@ export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
-/** Positive and finite, or the fallback. */
-export function readPositive(value: unknown, fallback: number): number {
-  return typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : fallback
+/** A finite number above zero. */
+export function readPositive(value: unknown): number | undefined {
+  return typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : undefined
 }
 
-/** Non-negative and finite, or the fallback. Zero turns is a legitimate spin. */
-export function readTurns(value: unknown, fallback: number): number {
-  return typeof value === 'number' && Number.isFinite(value) ? Math.max(0, value) : fallback
+/** A finite number, with anything below zero read as zero. */
+export function readNonNegative(value: unknown): number | undefined {
+  return typeof value === 'number' && Number.isFinite(value) ? Math.max(0, value) : undefined
 }
 
 export function readStringArray(value: unknown): string[] | undefined {
@@ -30,7 +30,6 @@ export function readUnitValue(value: unknown, fallback: number): number {
  * removes on every tick and `volatility` stops governing anything.
  */
 export function readCount(value: unknown, fallback: number): number {
-  return typeof value === 'number' && Number.isFinite(value)
-    ? Math.round(Math.max(0, value))
-    : fallback
+  const count = readNonNegative(value)
+  return count === undefined ? fallback : Math.round(count)
 }

@@ -1,6 +1,6 @@
 import type { Segment } from '../../wheel/types'
 import type { Affinity, Pool } from '../types'
-import { isRecord } from './fields'
+import { isRecord, readPositive } from './fields'
 import { readSegments } from './wedges'
 
 /**
@@ -26,11 +26,7 @@ export function readPool(value: unknown, statics: Segment[]): Pool | undefined {
       if (!isRecord(entry) || !Array.isArray(entry.ids)) continue
       const ids = entry.ids.filter((id): id is string => typeof id === 'string' && known.has(id))
       if (ids.length < 2) continue
-      const boost =
-        typeof entry.boost === 'number' && Number.isFinite(entry.boost) && entry.boost > 0
-          ? entry.boost
-          : 1
-      affinities.push({ ids, boost })
+      affinities.push({ ids, boost: readPositive(entry.boost) ?? 1 })
     }
   }
   return { segments, draw, affinities }

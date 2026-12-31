@@ -10,7 +10,7 @@ import type {
   SpinModifier,
   Target,
 } from '../types'
-import { isRecord, readPositive, readStringArray, readTurns } from './fields'
+import { isRecord, readNonNegative, readPositive, readStringArray } from './fields'
 
 function readTarget(value: unknown): Target {
   if (!isRecord(value)) return { kind: 'fair' }
@@ -30,38 +30,39 @@ function readSettleCurve(value: unknown): Curve {
 }
 
 /**
- * Clamped to half the duration. Zero is legal and means "stop dead from full
- * speed", which is a different animation from the field being absent —
- * absent runs the old single-curve rotation.
+ * Zero is legal and means "stop dead from full speed", which is a different
+ * animation from the field being absent: absent runs the single-curve rotation.
  */
-function readSettle(value: unknown, durationMs: number): Settle | undefined {
+function readSettle(value: unknown): Settle | undefined {
   if (!isRecord(value)) return undefined
-  if (typeof value.ms !== 'number' || !Number.isFinite(value.ms)) return undefined
-  return {
-    ms: Math.min(Math.max(0, value.ms), durationMs / 2),
-    curve: readSettleCurve(value.curve),
-  }
+  const ms = readNonNegative(value.ms)
+  return ms === undefined ? undefined : { ms, curve: readSettleCurve(value.curve) }
 }
 
-function readCurve(value: unknown, fallback: Curve): Curve {
-  return parseCurve(value) ?? fallback
-}
-
-function readMotion(value: unknown): Motion {
-  const raw = isRecord(value) ? value : {}
-  const fallback = DEFAULT_PRESET.spin.motion
+/** The motion fields that are there and usable, and nothing for the rest. */
+function readMotionFields(raw: Record<string, unknown>): Partial<Motion> {
+  const motion: Partial<Motion> = {}
   // Must be positive, not merely finite. Element.animate() throws
   // synchronously on a negative duration, so a hand-edited preset would crash
-  // the wheel at spin time — the exact failure this module exists to prevent.
-  const durationMs = readPositive(raw.durationMs, fallback.durationMs)
-  const motion: Motion = {
-    durationMs,
-    turns: readTurns(raw.turns, fallback.turns),
-    direction: raw.direction === 'ccw' ? 'ccw' : 'cw',
-    easing: readCurve(raw.easing, fallback.easing),
-  }
-  const settle = readSettle(raw.settle, durationMs)
+  // the wheel at spin time, the exact failure this module exists to prevent.
+  const durationMs = readPositive(raw.durationMs)
+  if (durationMs !== undefined) motion.durationMs = durationMs
+  const turns = readNonNegative(raw.turns)
+  if (turns !== undefined) motion.turns = turns
+  if (raw.direction === 'cw' || raw.direction === 'ccw') motion.direction = raw.direction
+  const easing = parseCurve(raw.easing)
+  if (easing) motion.easing = easing
+  const settle = readSettle(raw.settle)
   if (settle) motion.settle = settle
+  return motion
+}
+
+/** A whole motion: the default's value for every field but the settle, which is held to half the spin. */
+function readMotion(value: unknown): Motion {
+  const { settle, ...given } = readMotionFields(isRecord(value) ? value : {})
+  const { durationMs, turns, easing } = DEFAULT_PRESET.spin.motion
+  const motion: Motion = { durationMs, turns, direction: 'cw', easing, ...given }
+  if (settle) motion.settle = { ...settle, ms: Math.min(settle.ms, motion.durationMs / 2) }
   return motion
 }
 
@@ -90,36 +91,12 @@ function readModifier(value: unknown): SpinModifier {
   const raw = isRecord(value) ? value : {}
   const modifier: SpinModifier = {}
   if (isRecord(raw.target)) modifier.target = readTarget(raw.target)
-  // Bound to a local so TypeScript keeps the narrowing across every read below.
-  const rawMotion = isRecord(raw.motion) ? raw.motion : null
-  if (rawMotion) {
+  if (isRecord(raw.motion)) {
     // Partial by design: a modifier may set only direction, only easing, and so
-    // on. readMotion would fill the gaps with defaults and silently overwrite
-    // whatever the spin already had.
-    const motion: Partial<Motion> = {}
-    if (
-      typeof rawMotion.durationMs === 'number' &&
-      Number.isFinite(rawMotion.durationMs) &&
-      rawMotion.durationMs > 0
-    ) {
-      motion.durationMs = rawMotion.durationMs
-    }
-    if (typeof rawMotion.turns === 'number' && Number.isFinite(rawMotion.turns)) {
-      motion.turns = Math.max(0, rawMotion.turns)
-    }
-    if (rawMotion.direction === 'cw' || rawMotion.direction === 'ccw') {
-      motion.direction = rawMotion.direction
-    }
-    const easing = parseCurve(rawMotion.easing)
-    if (easing) motion.easing = easing
-    // Unclamped, unlike readMotion: a modifier need not carry the duration to
-    // clamp against, and `rotationTrack` clamps at spin time regardless.
-    if (isRecord(rawMotion.settle)) {
-      const ms = rawMotion.settle.ms
-      if (typeof ms === 'number' && Number.isFinite(ms)) {
-        motion.settle = { ms: Math.max(0, ms), curve: readSettleCurve(rawMotion.settle.curve) }
-      }
-    }
+    // on, and filling the gaps would overwrite whatever the spin already had.
+    // Its settle goes unclamped, since it need not carry the duration to clamp
+    // against, and `rotationTrack` clamps at spin time regardless.
+    const motion = readMotionFields(raw.motion)
     if (Object.keys(motion).length > 0) modifier.motion = motion
   }
   const enable = readStringArray(raw.enableTricks)
