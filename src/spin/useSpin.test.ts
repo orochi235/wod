@@ -911,6 +911,28 @@ describe('release and reset', () => {
     expect(harness.animateCalls).toHaveLength(1)
   })
 
+  it('cancels everything that turned when the wheel goes', () => {
+    const { result, unmount } = renderSpin(PLAIN)
+    const group = () => document.createElementNS('http://www.w3.org/2000/svg', 'g')
+
+    act(() => {
+      result.current.riderRef(group())
+      result.current.levelRef('ana', -45)(group())
+      result.current.levelRef('ben', 45)(group())
+    })
+    act(() => {
+      result.current.spin()
+    })
+    unmount()
+
+    expect(harness.animateCalls.map((call) => call.state.canceled)).toEqual([
+      true,
+      true,
+      true,
+      true,
+    ])
+  })
+
   it('counter-rotates by where a wedge is now, not where it first mounted', () => {
     const { result } = renderSpin(PLAIN)
     const element = document.createElementNS('http://www.w3.org/2000/svg', 'g')

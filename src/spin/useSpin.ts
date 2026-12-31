@@ -93,7 +93,8 @@ export function useSpin(segments: Segment[], config: SpinConfig, motion: Motion)
   const rotorRef = useRef<SVGGElement | null>(null)
   const morphVoicesRef = useRef<Handle<string>[]>([])
   const offMorphsRef = useRef<(() => void) | null>(null)
-  const animationRef = useRef<Animation | null>(null)
+  /** What the last spin set turning, still holding its last frame once landed. */
+  const turningRef = useRef<Animation[]>([])
   const angleVoiceRef = useRef<Handle<string> | null>(null)
   const lastSegmentsRef = useRef(segments)
   const mountedRef = useRef(true)
@@ -166,7 +167,6 @@ export function useSpin(segments: Segment[], config: SpinConfig, motion: Motion)
    * which runs that track backwards.
    */
   const rider = useRef<SVGGElement | null>(null)
-  const riderAnimation = useRef<Animation | null>(null)
   const riderRef = useCallback((element: SVGGElement | null) => {
     rider.current = element
   }, [])
@@ -189,6 +189,24 @@ export function useSpin(segments: Segment[], config: SpinConfig, motion: Motion)
     morphVoicesRef.current = []
   }, [])
 
+  /**
+   * Runs a track on everything that turns with the wheel, and returns all of it,
+   * the rotor first. A level element holds its orientation by running the same
+   * track backwards, so there is no per-frame work and nothing to drift.
+   */
+  const playTrack = useCallback(
+    (rotor: SVGGElement, track: RotationTrack, fill: 'forwards' | 'both'): Animation[] => {
+      const timing = { duration: track.durationMs, easing: track.easing, fill }
+      const animations = [rotor.animate(track.keyframes, timing)]
+      if (rider.current) animations.push(rider.current.animate(track.keyframes, timing))
+      for (const [id, element] of levels) {
+        animations.push(element.animate(invertTrack(track, restingDegs.get(id) ?? 0), timing))
+      }
+      return animations
+    },
+    [levels, restingDegs],
+  )
+
   const posed = useRef<{ track: RotationTrack; animations: Animation[] } | null>(null)
 
   const pose = useCallback(
@@ -199,19 +217,14 @@ export function useSpin(segments: Segment[], config: SpinConfig, motion: Motion)
       }
       if (!track) return
       if (!posed.current) {
-        const timing = { duration: track.durationMs, easing: track.easing, fill: 'both' as const }
-        const animations = [rotorRef.current, rider.current].flatMap((element) =>
-          element ? [element.animate(track.keyframes, timing)] : [],
-        )
-        for (const [id, element] of levels) {
-          animations.push(element.animate(invertTrack(track, restingDegs.get(id) ?? 0), timing))
-        }
+        if (!rotorRef.current) return
+        const animations = playTrack(rotorRef.current, track, 'both')
         for (const animation of animations) animation.pause()
         posed.current = { track, animations }
       }
       for (const animation of posed.current.animations) animation.currentTime = ms
     },
-    [levels, restingDegs],
+    [playTrack],
   )
 
   const preview = useCallback(
@@ -234,10 +247,8 @@ export function useSpin(segments: Segment[], config: SpinConfig, motion: Motion)
   const stopTracks = useCallback(() => {
     pose(null)
     stopMorphs()
-    animationRef.current?.cancel()
-    animationRef.current = null
-    riderAnimation.current?.cancel()
-    riderAnimation.current = null
+    for (const animation of turningRef.current) animation.cancel()
+    turningRef.current = []
     angleVoiceRef.current?.fade({ over: 0 })
     angleVoiceRef.current = null
   }, [stopMorphs, pose])
@@ -303,36 +314,10 @@ export function useSpin(segments: Segment[], config: SpinConfig, motion: Motion)
         setOutage(null)
       }
 
-      // Track 1: rotation. One transform on one element, left to the compositor.
-      const animation = rotor.animate(track.keyframes, {
-        duration: track.durationMs,
-        easing: track.easing,
-        fill: 'forwards',
-      })
-      animation.startTime = startedAt
-      animationRef.current = animation
-
-      // Same track, same timeline: a rider turns with the wheel without being
-      // inside it.
-      const riding =
-        rider.current?.animate(track.keyframes, {
-          duration: track.durationMs,
-          easing: track.easing,
-          fill: 'forwards',
-        }) ?? null
-      if (riding) riding.startTime = startedAt
-      riderAnimation.current = riding
-
-      // Level elements hold their orientation by running the rotor's rotation
-      // backwards on the same timeline. No per-frame work, and no drift: both
-      // come from one track.
-      for (const [id, element] of levels) {
-        element.animate(invertTrack(track, restingDegs.get(id) ?? 0), {
-          duration: track.durationMs,
-          easing: track.easing,
-          fill: 'forwards',
-        }).startTime = startedAt
-      }
+      // Track 1: rotation, one transform an element, left to the compositor.
+      const turning = playTrack(rotor, track, 'forwards')
+      for (const animation of turning) animation.startTime = startedAt
+      turningRef.current = turning
 
       angleVoiceRef.current = motion.wheel.cue(angleVoice(track, startedAt))
 
@@ -356,9 +341,9 @@ export function useSpin(segments: Segment[], config: SpinConfig, motion: Motion)
         })
       }
 
-      animation.finished
+      turning[0].finished
         .then(() => {
-          if (!mountedRef.current || animationRef.current !== animation) return
+          if (!mountedRef.current || turningRef.current !== turning) return
           stopMorphs()
           // JavaScript's % keeps the sign of the dividend, so a counter-clockwise
           // spin would otherwise store a negative resting angle and the next spin
@@ -376,7 +361,7 @@ export function useSpin(segments: Segment[], config: SpinConfig, motion: Motion)
         })
         .catch(() => {
           // Cancelled — unmounted, or superseded by a newer spin.
-          if (!mountedRef.current || animationRef.current !== animation) return
+          if (!mountedRef.current || turningRef.current !== turning) return
           stopMorphs()
           spinningRef.current = false
           setIsSpinning(false)
@@ -385,7 +370,7 @@ export function useSpin(segments: Segment[], config: SpinConfig, motion: Motion)
           setHeld(false)
         })
     },
-    [segments, config, stopTracks, stopMorphs, levels, restingDegs, motion],
+    [segments, config, stopTracks, stopMorphs, playTrack, motion],
   )
 
   return {
