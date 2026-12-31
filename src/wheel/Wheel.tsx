@@ -1,6 +1,6 @@
 import type { Ref } from 'react'
-import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef } from 'react'
-import { type Motion, WHEEL } from '../clock/motion'
+import { useId, useMemo, useRef } from 'react'
+import type { Motion } from '../clock/motion'
 import type { RetainedIds } from '../color/colors'
 import { wantsInverseInk } from '../color/ink'
 import type { Hub } from '../preset/types'
@@ -14,7 +14,6 @@ import type { SliceInstance } from '../slice/types'
 import type { Transitions } from '../transition/types'
 import { usePresence } from '../transition/usePresence'
 import type { PegSchedule } from './conductor'
-import { createClicker } from './flapperAudio'
 import { type Arc, arcPath, arcs, pointAt } from './geometry'
 import { HubEmblem } from './HubEmblem'
 import type { Melody } from './melody'
@@ -24,9 +23,10 @@ import type { Theme } from './theme'
 import { partOn, pegsOn } from './theme'
 import { styleOfTheme } from './themeStyle'
 import { flat } from './themes/flat'
-import { trackFlapper } from './trackFlapper'
 import type { Segment } from './types'
 import { useFaces } from './useFaces'
+import { useFlapper } from './useFlapper'
+import { WheelPaints } from './WheelPaints'
 import './Wheel.css'
 
 export type WheelProps = {
@@ -146,78 +146,15 @@ export function Wheel({
   const viewBox = `${-half} ${-half} ${half * 2} ${half * 2}`
 
   const hasFlapper = partOn(theme, 'flapper')
-  const armRef = useRef<SVGGElement>(null)
-  const writeArm = useCallback(
-    (deg: number) => armRef.current?.setAttribute('transform', `rotate(${deg.toFixed(3)})`),
-    [],
-  )
-
-  const clickerRef = useRef<ReturnType<typeof createClicker> | null>(null)
-  // On demand and never during render, so a caller after a cleanup gets a live
-  // clicker rather than the retired one a render had already handed out.
-  const soundRef = useRef({ muted, flapperMelody })
-  soundRef.current = { muted, flapperMelody }
-  const clicker = useCallback(() => {
-    if (clickerRef.current === null) {
-      // A clicker rebuilt after a cleanup never sees the effects that already
-      // ran, so it takes the current sound settings here.
-      const fresh = createClicker()
-      fresh.setMuted(soundRef.current.muted)
-      fresh.setMelody(soundRef.current.flapperMelody)
-      clickerRef.current = fresh
-    }
-    return clickerRef.current
-  }, [])
-
-  const scheduleRef = useRef(flapperScheduleRef)
-  scheduleRef.current = flapperScheduleRef
-  const appliedScheduleRef = useRef<PegSchedule | null>(null)
-
-  // Read each frame, so a roster change or a look change reaches a running arm.
-  const pegsRef = useRef(pegs)
-  pegsRef.current = pegs
-  const silentRef = useRef(theme.flapper === 'silent')
-  silentRef.current = theme.flapper === 'silent'
-
-  useEffect(() => {
-    if (!hasFlapper) return
-    return trackFlapper(motion, {
-      pegs: () => pegsRef.current,
-      write: writeArm,
-      click: (count, speed) => {
-        if (silentRef.current) return
-        const schedule = scheduleRef.current?.current ?? null
-        if (schedule !== appliedScheduleRef.current) {
-          appliedScheduleRef.current = schedule
-          clicker().setSchedule(schedule)
-        }
-        clicker().click(count, speed)
-      },
-    })
-  }, [motion, hasFlapper, clicker, writeArm])
-
-  useLayoutEffect(() => {
-    if (!hasFlapper) return
-    writeArm(flapperDeg ?? motion.wheel.probe(WHEEL).deflection ?? 0)
-  }, [flapperDeg, motion, hasFlapper, writeArm])
-
-  useEffect(() => {
-    const unlock = () => clicker().unlock()
-    window.addEventListener('pointerdown', unlock, { once: true })
-    return () => {
-      window.removeEventListener('pointerdown', unlock)
-      clickerRef.current?.close()
-      clickerRef.current = null
-    }
-  }, [clicker])
-
-  useEffect(() => {
-    clicker().setMuted(muted)
-  }, [muted, clicker])
-
-  useEffect(() => {
-    clicker().setMelody(flapperMelody)
-  }, [flapperMelody, clicker])
+  const armRef = useFlapper(motion, {
+    shown: hasFlapper,
+    silent: theme.flapper === 'silent',
+    pegs,
+    muted,
+    melody: flapperMelody,
+    scheduleRef: flapperScheduleRef,
+    deg: flapperDeg,
+  })
 
   // Every face a wedge is set in is a webfont, so the first render measures
   // whatever the fallback is. Every breakpoint's faces, not just the resolved
@@ -412,60 +349,5 @@ export function Wheel({
         </g>
       )}
     </svg>
-  )
-}
-
-/**
- * The named paints a theme's tokens select with `url(#…)`. A gradient cannot be
- * written as a custom property, so the theme chooses among these rather than
- * describing one. Ids are fixed: the app renders one wheel.
- */
-function WheelPaints() {
-  return (
-    <defs>
-      <radialGradient id="wheel-gold" cx="42%" cy="16%" r="88%">
-        <stop offset="0%" stopColor="#fff6cf" />
-        <stop offset="30%" stopColor="#f0c651" />
-        <stop offset="58%" stopColor="#b8871f" />
-        <stop offset="82%" stopColor="#7d570f" />
-        <stop offset="100%" stopColor="#4b330a" />
-      </radialGradient>
-      <linearGradient id="wheel-chrome" x1="0" y1="0" x2="0.25" y2="1">
-        <stop offset="0%" stopColor="#ffffff" />
-        <stop offset="30%" stopColor="#d5dde7" />
-        <stop offset="52%" stopColor="#5e6874" />
-        <stop offset="72%" stopColor="#aab4c1" />
-        <stop offset="100%" stopColor="#f2f6fa" />
-      </linearGradient>
-      <radialGradient id="wheel-hub" cx="36%" cy="28%" r="82%">
-        <stop offset="0%" stopColor="#ffffff" />
-        <stop offset="26%" stopColor="#dbe2ea" />
-        <stop offset="58%" stopColor="#767f8c" />
-        <stop offset="100%" stopColor="#242931" />
-      </radialGradient>
-      <linearGradient
-        id="wheel-gloss"
-        gradientUnits="objectBoundingBox"
-        x1="0"
-        y1="0"
-        x2="0.6"
-        y2="1"
-      >
-        <stop offset="0%" stopColor="#ffffff" />
-        <stop offset="45%" stopColor="#f4efe2" />
-        <stop offset="100%" stopColor="#cfc8b8" />
-      </linearGradient>
-      <linearGradient id="wheel-sheen" x1="0.1" y1="0" x2="0.75" y2="1">
-        <stop offset="0%" stopColor="#ffffff" stopOpacity="0.34" />
-        <stop offset="34%" stopColor="#ffffff" stopOpacity="0.09" />
-        <stop offset="58%" stopColor="#000000" stopOpacity="0.06" />
-        <stop offset="100%" stopColor="#000000" stopOpacity="0.34" />
-      </linearGradient>
-      <radialGradient id="wheel-inner" cx="50%" cy="50%" r="50%">
-        <stop offset="76%" stopColor="#000000" stopOpacity="0" />
-        <stop offset="93%" stopColor="#000000" stopOpacity="0.3" />
-        <stop offset="100%" stopColor="#000000" stopOpacity="0.62" />
-      </radialGradient>
-    </defs>
   )
 }
