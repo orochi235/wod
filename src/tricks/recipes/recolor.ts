@@ -6,11 +6,13 @@ import { readEasing, readString, readStringArray, readUnit } from '../params'
 import { isSelectorToken, resolveTargets } from '../targets'
 import type { Recipe, RecipeContext, TrickParams, Write } from '../types'
 
+const DEFAULTS = { targets: [], toColor: '#888888', startAt: 0.5, easing: 'easeInOut' as const }
+
 export const recolor: Recipe = {
   id: 'recolor',
   name: 'Named wedges change color',
   description: 'The chosen wedges fade to a new color. Weights are untouched.',
-  defaults: { targets: [], toColor: '#888888', startAt: 0.5, easing: 'easeInOut' },
+  defaults: DEFAULTS,
   fields: [
     { key: 'targets', label: 'Wedges', kind: 'segments' },
     { key: 'toColor', label: 'Final color', kind: 'color' },
@@ -21,9 +23,9 @@ export const recolor: Recipe = {
   provides: () => [],
 
   resolve(params: TrickParams, ctx: RecipeContext): Morph[] {
-    const toColor = readString(params, 'toColor', '#888888')
-    const startAt = readUnit(params, 'startAt', 0.5)
-    const easing = readEasing(params, 'easing', 'easeInOut')
+    const toColor = readString(params, 'toColor', DEFAULTS.toColor)
+    const startAt = readUnit(params, 'startAt', DEFAULTS.startAt)
+    const easing = readEasing(params, 'easing', DEFAULTS.easing)
 
     return resolveTargets(readStringArray(params, 'targets'), ctx).map((segment) => {
       // An explicit at:0 keyframe is required. `morph.ts` only synthesizes an
@@ -59,7 +61,7 @@ export const recolor: Recipe = {
     if (missing.length > 0) return `unknown wedge: ${missing.join(', ')}`
 
     // The color channel reads hex only; a named color would hold its start color all spin.
-    const toColor = readString(params, 'toColor', '#888888')
+    const toColor = readString(params, 'toColor', DEFAULTS.toColor)
     return parseHex(toColor) ? null : `not a hex color: ${toColor}`
   },
 }

@@ -5,11 +5,13 @@ import { readEasing, readStringArray, readUnit } from '../params'
 import { isSelectorToken, resolveTargets } from '../targets'
 import type { Recipe, RecipeContext, TrickParams, Write } from '../types'
 
+const DEFAULTS = { targets: [], startAt: 0.5, easing: 'easeIn' as const }
+
 export const vanish: Recipe = {
   id: 'vanish',
   name: 'Named wedges shrink away',
   description: 'The chosen wedges shrink to nothing, so they cannot win.',
-  defaults: { targets: [], startAt: 0.5, easing: 'easeIn' },
+  defaults: DEFAULTS,
   fields: [
     { key: 'targets', label: 'Wedges', kind: 'segments' },
     { key: 'startAt', label: 'Starts at', kind: 'slider', min: 0, max: 1, step: 0.05 },
@@ -24,8 +26,8 @@ export const vanish: Recipe = {
   provides: () => [],
 
   resolve(params: TrickParams, ctx: RecipeContext): Morph[] {
-    const startAt = readUnit(params, 'startAt', 0.5)
-    const easing = readEasing(params, 'easing', 'easeIn')
+    const startAt = readUnit(params, 'startAt', DEFAULTS.startAt)
+    const easing = readEasing(params, 'easing', DEFAULTS.easing)
     return resolveTargets(readStringArray(params, 'targets'), ctx).map((segment) => ({
       segmentId: segment.id,
       durationMs: ctx.durationMs,
