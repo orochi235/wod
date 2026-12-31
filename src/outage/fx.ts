@@ -5,7 +5,7 @@ import { cueBlackout } from './blackout'
 import { type SparkCue, STALE_MS, sparkCues, takeDue } from './cues'
 import { type Kit, loadKit } from './kit'
 import { BLOW_MS } from './schedule'
-import { playOutage } from './sound'
+import { playOutage } from './sound/play'
 
 export type FxOptions = {
   /** The element the sparks fly from: the wheel, or whatever holds it. */

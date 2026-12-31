@@ -38,7 +38,7 @@
   import { playBlackout } from '/src/outage/blackout.ts'
   import { loadKit } from '/src/outage/kit.ts'
   import { CHIME, CHORD, CLANKS, DEAD_HUM, DRONE, FLICKERS, HITS, SWOOPS } from '/src/outage/schedule.ts'
-  import { playOutage } from '/src/outage/sound.ts'
+  import { playOutage } from '/src/outage/sound/play.ts'
 
   const END = CHORD.at + CHORD.holdMs + CHORD.fadeMs + 200
   const pct = (ms) => `${(ms / END) * 100}%`
