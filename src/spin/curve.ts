@@ -3,8 +3,10 @@ import type { Curve } from '../wheel/types'
 /** The settle the design defaults to: k ≈ 0.33, so the break covers about a third of the ground. */
 export const DEFAULT_SETTLE_CURVE: Curve = [0.33, 1, 0.68, 1]
 
+export const LINEAR: Curve = [0, 0, 1, 1]
+
 const KEYWORDS: Record<string, Curve> = {
-  linear: [0, 0, 1, 1],
+  linear: LINEAR,
   ease: [0.25, 0.1, 0.25, 1],
   'ease-in': [0.42, 0, 1, 1],
   'ease-out': [0, 0, 0.58, 1],

@@ -2,9 +2,10 @@ import { describe, expect, it } from 'vitest'
 import { WHEEL } from '../clock/motion'
 import { fakeMotion } from '../clock/testing'
 import { angleVoice } from './anglePatch'
-import { angleAt, withOutage } from './outage'
+import { withOutage } from './outage'
 import type { RotationTrack } from './rotation'
 import { rotationTrack } from './rotation'
+import { angleAt } from './trackAngle'
 
 const SETTLE = rotationTrack(30, 200, {
   durationMs: 4500,

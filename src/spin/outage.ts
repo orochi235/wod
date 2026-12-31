@@ -1,6 +1,6 @@
 import type { Outage } from '../wheel/types'
-import { curveAt, parseCurve } from './curve'
 import type { RotationTrack } from './rotation'
+import { angleAt, framesOf } from './trackAngle'
 
 /**
  * Pop to chord in the show's sound: bar 115's downbeat plus the dead
@@ -28,30 +28,6 @@ export type OutagePlan = {
   popAtMs: number
   lightsAtMs: number
   resumedAtMs: number
-}
-
-const ANGLE = /rotate\((-?[\d.]+)deg\)/
-
-const angleOf = (frame: Keyframe): number => Number(ANGLE.exec(String(frame.transform))?.[1] ?? 0)
-
-const easeOf = (easing: unknown): ((x: number) => number) => {
-  const curve = parseCurve(easing ?? 'linear')
-  return curve ? (x) => curveAt(curve, x) : (x) => x
-}
-
-/** The angle a track puts on screen `ms` into it, keyframe easings included. */
-export function angleAt(track: RotationTrack, ms: number): number {
-  const frames = track.keyframes
-  const offsets = frames.map((frame, i) =>
-    typeof frame.offset === 'number' ? frame.offset : i / Math.max(1, frames.length - 1),
-  )
-  const p = easeOf(track.easing)(track.durationMs > 0 ? ms / track.durationMs : 1)
-  let i = 0
-  while (i < frames.length - 2 && p > offsets[i + 1]) i++
-  const span = offsets[i + 1] - offsets[i]
-  const local = span > 0 ? (p - offsets[i]) / span : 1
-  const from = angleOf(frames[i])
-  return from + (angleOf(frames[i + 1]) - from) * easeOf(frames[i].easing)(local)
 }
 
 const rotate = (deg: number): string => `rotate(${deg.toFixed(3)}deg)`
@@ -82,7 +58,8 @@ export function withOutage(
   track: RotationTrack,
   outage: Outage,
 ): { track: RotationTrack; plan: OutagePlan } {
-  const start = angleOf(track.keyframes[0])
+  const frames = framesOf(track)
+  const start = frames[0].angle
   const sign = track.to >= start ? 1 : -1
   // The launch speed, so the handover into the authored spin has no kick. A
   // curve that launches from rest (ease-in) has none, so it gets the average.
@@ -122,15 +99,12 @@ export function withOutage(
     { offset: at(popAtMs + SLOW_MS), transform: rotate(slowed), easing: 'linear' },
     { offset: at(resumedAtMs - WIND_UP_MS), transform: rotate(coasted), easing: ramp(f, 1) },
   ]
-  const frames = track.keyframes
-  const offsetOf = (frame: Keyframe, i: number) =>
-    typeof frame.offset === 'number' ? frame.offset : i / Math.max(1, frames.length - 1)
   // A two-frame track eases on its timeline; here that easing moves onto its
   // interval, since the combined timeline has to run linear.
-  const authored = frames.map((frame, i) => ({
+  const authored = track.keyframes.map((frame, i) => ({
     ...frame,
-    offset: at(resumedAtMs + offsetOf(frame, i) * track.durationMs),
-    transform: rotate(angleOf(frame) + turned),
+    offset: at(resumedAtMs + frames[i].offset * track.durationMs),
+    transform: rotate(frames[i].angle + turned),
     easing: String(frame.easing ?? (i < frames.length - 1 ? track.easing : 'linear')),
   }))
 

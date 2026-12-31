@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_SETTLE_CURVE } from './curve'
 import {
-  angleAt,
   COAST_SPEED,
   DARK_MS,
   LULL_PAST_LIGHTS_MS,
@@ -10,6 +9,7 @@ import {
   withOutage,
 } from './outage'
 import { type RotationSpec, rotationTrack } from './rotation'
+import { angleAt } from './trackAngle'
 
 const SPEC: RotationSpec = {
   durationMs: 6000,

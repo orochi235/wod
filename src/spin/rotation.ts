@@ -1,5 +1,6 @@
 import type { Curve, Direction, Settle } from '../wheel/types'
-import { cssCurve, DEFAULT_SETTLE_CURVE, initialSlope, isSettleCurve } from './curve'
+import { cssCurve, DEFAULT_SETTLE_CURVE, initialSlope, isSettleCurve, LINEAR } from './curve'
+import { frameAngle } from './trackAngle'
 
 /** Everything about a spin's rotation. `SpinConfig` minus the morphs. */
 export type RotationSpec = {
@@ -27,9 +28,6 @@ export type RotationTrack = {
 /** One frame at 60Hz. A zero-length interval has no speed to hand over at. */
 const MIN_SETTLE_MS = 16
 
-/** Matches the `rotate(Ndeg)` the track emits, so the inverse reads its own values back. */
-const ANGLE = /rotate\((-?[\d.]+)deg\)/
-
 /**
  * The rotation a level element runs so its orientation stays put while its
  * anchor orbits. Same offsets, same easings, negated angles, offset by the
@@ -37,14 +35,11 @@ const ANGLE = /rotate\((-?[\d.]+)deg\)/
  * recomputed, so the two cannot drift apart.
  */
 export function invertTrack(track: RotationTrack, restingDeg: number): Keyframe[] {
-  return track.keyframes.map((frame) => {
-    const match = ANGLE.exec(String(frame.transform ?? ''))
-    const angle = match ? Number(match[1]) : 0
-    return { ...frame, transform: `rotate(${restingDeg - angle}deg)` }
-  })
+  return track.keyframes.map((frame) => ({
+    ...frame,
+    transform: `rotate(${restingDeg - frameAngle(frame)}deg)`,
+  }))
 }
-
-const LINEAR: Curve = [0, 0, 1, 1]
 
 /**
  * A cruise whose speed ramps linearly from one value to `ratio` times it. Its x
