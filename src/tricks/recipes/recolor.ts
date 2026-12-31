@@ -1,16 +1,10 @@
 import { parseHex } from '../../color/hex'
 import type { WedgeIndex } from '../../compose/types'
+import { EASING_OPTIONS } from '../../keyframes/easing'
 import type { Morph } from '../../wheel/types'
 import { readEasing, readString, readStringArray, readUnit } from '../params'
 import { isSelectorToken, resolveTargets } from '../targets'
 import type { Recipe, RecipeContext, TrickParams, Write } from '../types'
-
-const EASING_OPTIONS = [
-  { value: 'linear', label: 'Linear' },
-  { value: 'easeIn', label: 'Ease in' },
-  { value: 'easeOut', label: 'Ease out' },
-  { value: 'easeInOut', label: 'Ease in-out' },
-]
 
 export const recolor: Recipe = {
   id: 'recolor',

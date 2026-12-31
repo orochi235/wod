@@ -1,4 +1,5 @@
 import type { WedgeIndex } from '../../compose/types'
+import { EASING_OPTIONS } from '../../keyframes/easing'
 import type { Morph } from '../../wheel/types'
 import { readEasing, readStringArray, readUnit } from '../params'
 import { isSelectorToken, resolveTargets } from '../targets'
@@ -16,12 +17,7 @@ export const vanish: Recipe = {
       key: 'easing',
       label: 'Easing',
       kind: 'select',
-      options: [
-        { value: 'linear', label: 'Linear' },
-        { value: 'easeIn', label: 'Ease in' },
-        { value: 'easeOut', label: 'Ease out' },
-        { value: 'easeInOut', label: 'Ease in-out' },
-      ],
+      options: EASING_OPTIONS,
     },
   ],
 

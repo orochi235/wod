@@ -1,5 +1,6 @@
 import { parseHex } from '../../color/hex'
 import type { WedgeIndex } from '../../compose/types'
+import { EASING_OPTIONS } from '../../keyframes/easing'
 import type { Morph, MorphKeyframe, Segment } from '../../wheel/types'
 import { readEasing, readOptionalString, readString, readUnit } from '../params'
 import type { Recipe, RecipeContext, TrickParams, Write } from '../types'
@@ -67,12 +68,7 @@ export const takeover: Recipe = {
       key: 'easing',
       label: 'Easing',
       kind: 'select',
-      options: [
-        { value: 'linear', label: 'Linear' },
-        { value: 'easeIn', label: 'Ease in' },
-        { value: 'easeOut', label: 'Ease out' },
-        { value: 'easeInOut', label: 'Ease in-out' },
-      ],
+      options: EASING_OPTIONS,
     },
   ],
 
