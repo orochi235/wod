@@ -1,5 +1,5 @@
+import { parseHex } from '../../color/hex'
 import type { WedgeIndex } from '../../compose/types'
-import { parseHex } from '../../wheel/hex'
 import type { Morph } from '../../wheel/types'
 import { readEasing, readString, readStringArray, readUnit } from '../params'
 import { isSelectorToken, resolveTargets } from '../targets'

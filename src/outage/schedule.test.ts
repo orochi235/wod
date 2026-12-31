@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { DARK_MS } from '../wheel/outage'
+import { DARK_MS } from '../spin/outage'
 import {
   BLOW_MS,
   blackoutKeyframes,

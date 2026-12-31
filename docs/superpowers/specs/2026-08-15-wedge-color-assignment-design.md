@@ -51,7 +51,7 @@ it has already colored, and anything wider re-runs it on every frame of a spin.
 
 ## The module
 
-`src/wheel/colors.ts`, pure, no React.
+`src/color/colors.ts`, pure, no React.
 
 ```ts
 export type ColorContext = {
@@ -129,7 +129,7 @@ on first mount cannot drop colors for wedges that are plainly present. The prop
 is therefore optional: a `<Wheel>` rendered without it still paints, it just
 recycles swatches more eagerly.
 
-The prop is public surface. It gets a named type in `wheel/colors.ts` and a
+The prop is public surface. It gets a named type in `color/colors.ts` and a
 stated contract — *ids this wheel is still drawing, including ones animating
 out* — not a bare ref into `usePresence`.
 

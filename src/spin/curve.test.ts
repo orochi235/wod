@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
+import type { Curve } from '../wheel/types'
 import { cssCurve, DEFAULT_SETTLE_CURVE, initialSlope, isSettleCurve, parseCurve } from './curve'
-import type { Curve } from './types'
 
 describe('parseCurve', () => {
   it('reads every CSS keyword an older preset could be carrying', () => {

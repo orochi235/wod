@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { segmentsAt } from '../clock/compose'
+import type { Morph, Segment, SpinConfig } from '../wheel/types'
 import { landingSegments } from './morph'
 import { weightedRandom } from './selection'
 import { planSpin } from './spin'
-import type { Morph, Segment, SpinConfig } from './types'
 
 const D = 1000
 const roster: Segment[] = [

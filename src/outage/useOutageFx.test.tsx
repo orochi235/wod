@@ -2,7 +2,7 @@ import { act, renderHook } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { type Motion, WHEEL } from '../clock/motion'
 import { fakeMotion } from '../clock/testing'
-import type { OutageRun } from '../wheel/useSpin'
+import type { OutageRun } from '../spin/useSpin'
 import type { Fx } from './fx'
 import { useOutageFx } from './useOutageFx'
 

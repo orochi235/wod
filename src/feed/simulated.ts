@@ -1,4 +1,4 @@
-import type { Rng } from '../wheel/selection'
+import type { Rng } from '../spin/selection'
 import { slugify, withUniqueIds } from './identity'
 import type { FeedItem, SimulatedFeedConfig } from './types'
 

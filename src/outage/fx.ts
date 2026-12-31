@@ -1,6 +1,6 @@
 import { createOverlay, type Overlay } from 'magicsmoke'
 import type { Motion } from '../clock/motion'
-import type { OutageRun } from '../wheel/useSpin'
+import type { OutageRun } from '../spin/useSpin'
 import { cueBlackout } from './blackout'
 import { type SparkCue, STALE_MS, sparkCues, takeDue } from './cues'
 import { type Kit, loadKit } from './kit'

@@ -1,4 +1,4 @@
-import { parseCurve } from '../wheel/curve'
+import { parseCurve } from '../spin/curve'
 import { isRecord } from './storage'
 import type { Preset } from './types'
 

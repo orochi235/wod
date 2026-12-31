@@ -1,5 +1,5 @@
+import { parseHex } from '../../color/hex'
 import type { WedgeIndex } from '../../compose/types'
-import { parseHex } from '../../wheel/hex'
 import type { Morph, MorphKeyframe, Segment } from '../../wheel/types'
 import { readEasing, readOptionalString, readString, readUnit } from '../params'
 import type { Recipe, RecipeContext, TrickParams, Write } from '../types'

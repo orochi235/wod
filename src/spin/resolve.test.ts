@@ -1,15 +1,15 @@
 import { assert, describe, expect, it, vi } from 'vitest'
+import { paletteColor } from '../color/palette'
 import { composeBase } from '../compose/compose'
 import type { Composition } from '../compose/types'
 import type { SimulatedFeedConfig } from '../feed/types'
 import type { BranchAction, BranchNode, ScriptedSpin } from '../preset/types'
 import { RECIPES } from '../tricks/registry'
 import type { Trick } from '../tricks/types'
-import { landingSegments } from '../wheel/morph'
-import { paletteColor } from '../wheel/palette'
-import type { Rng } from '../wheel/selection'
 import type { Morph, Segment } from '../wheel/types'
+import { landingSegments } from './morph'
 import { MAX_DEPTH, resolveScriptedSpin } from './resolve'
+import type { Rng } from './selection'
 
 const people: Segment[] = [
   { id: 'ana', label: 'Ana', weight: 1 },

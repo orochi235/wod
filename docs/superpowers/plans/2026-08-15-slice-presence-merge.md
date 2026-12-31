@@ -21,8 +21,8 @@
 | `src/wheel/Wheel.tsx` | Modify. Draws the presence draw list; resolves each wedge's layout arc and hands it to the slice registry. The only place the two systems meet. |
 | `src/wheel/Wheel.test.tsx` | Modify. Gains a hand-pumped clock and the layout-arc rules. |
 | `src/wheel/Wheel.css` | Modify. Keeps both the level transform box and the wedge custom properties. |
-| `src/wheel/useSpin.ts` | Modify. Returns both field sets; reads a level element's angle when the spin is planned rather than when the element mounts. |
-| `src/wheel/useSpin.test.ts` | Modify. Pins the angle being read late. |
+| `src/spin/useSpin.ts` | Modify. Returns both field sets; reads a level element's angle when the spin is planned rather than when the element mounts. |
+| `src/spin/useSpin.test.ts` | Modify. Pins the angle being read late. |
 | `src/App.tsx` | Modify. Passes both prop sets. |
 | `src/wheel/label.ts`, `src/wheel/label.test.ts` | Delete. `main` replaced this rendering with the slice registry. |
 | `.gitignore` | Modify. Keeps both ignore lines. |
@@ -36,7 +36,7 @@ Nothing is created. The presence modules (`src/transition/tracks.ts`, `sample.ts
 One commit that resolves all five conflicts and leaves both suites green. Nothing here is a design decision; every choice is written out below.
 
 **Files:**
-- Modify: `.gitignore`, `src/App.tsx`, `src/wheel/Wheel.css`, `src/wheel/Wheel.tsx`, `src/wheel/useSpin.ts`, `src/wheel/Wheel.test.tsx`
+- Modify: `.gitignore`, `src/App.tsx`, `src/wheel/Wheel.css`, `src/wheel/Wheel.tsx`, `src/spin/useSpin.ts`, `src/wheel/Wheel.test.tsx`
 - Delete: `src/wheel/label.ts`, `src/wheel/label.test.ts`
 
 - [ ] **Step 1: Start the merge**
@@ -45,7 +45,7 @@ One commit that resolves all five conflicts and leaves both suites green. Nothin
 git merge main
 ```
 
-Expected: `CONFLICT (content)` in exactly five files — `.gitignore`, `src/App.tsx`, `src/wheel/Wheel.css`, `src/wheel/Wheel.tsx`, `src/wheel/useSpin.ts`. `src/transition/useEnter.ts` and `src/transition/useEnter.test.tsx` are deleted by the merge without conflict; that is correct, `usePresence` replaced them.
+Expected: `CONFLICT (content)` in exactly five files — `.gitignore`, `src/App.tsx`, `src/wheel/Wheel.css`, `src/wheel/Wheel.tsx`, `src/spin/useSpin.ts`. `src/transition/useEnter.ts` and `src/transition/useEnter.test.tsx` are deleted by the merge without conflict; that is correct, `usePresence` replaced them.
 
 - [ ] **Step 2: Resolve `.gitignore`**
 
@@ -61,7 +61,7 @@ dist
 .claude/worktrees/
 ```
 
-- [ ] **Step 3: Resolve `src/wheel/useSpin.ts`**
+- [ ] **Step 3: Resolve `src/spin/useSpin.ts`**
 
 The conflict is the return statement. Take the union of both field sets:
 
@@ -570,12 +570,12 @@ A level element is one that stays upright while the rotor turns; `useSpin` count
 This is a defect on `main`, not something the merge introduces. It is in this plan because Task 5 changes which angle `Wheel` passes, and that change means nothing while the value is read once at mount.
 
 **Files:**
-- Modify: `src/wheel/useSpin.test.ts`
-- Modify: `src/wheel/useSpin.ts`
+- Modify: `src/spin/useSpin.test.ts`
+- Modify: `src/spin/useSpin.ts`
 
 - [ ] **Step 1: Write the failing test**
 
-In `src/wheel/useSpin.test.ts`, find the two existing tests that call `result.current.levelRef('ana', -45)(element)` and append after the second one, inside the same `describe`:
+In `src/spin/useSpin.test.ts`, find the two existing tests that call `result.current.levelRef('ana', -45)(element)` and append after the second one, inside the same `describe`:
 
 ```ts
   it('counter-rotates by where a wedge is now, not where it first mounted', () => {
@@ -604,12 +604,12 @@ helpers, used by the two `levelRef` tests directly above this one.
 
 - [ ] **Step 2: Run it to verify it fails**
 
-Run: `npx vitest run src/wheel/useSpin.test.ts`
+Run: `npx vitest run src/spin/useSpin.test.ts`
 Expected: FAIL — the keyframe is built from `-45`, the angle captured when the element mounted.
 
 - [ ] **Step 3: Write the implementation**
 
-In `src/wheel/useSpin.ts`, the registration currently stores the element and the angle together. Split them: the element is registered once, the angle is refreshed on every render and read when the spin is planned.
+In `src/spin/useSpin.ts`, the registration currently stores the element and the angle together. Split them: the element is registered once, the angle is refreshed on every render and read when the spin is planned.
 
 Replace the `levels` / `levelRefs` declarations and `levelRef`:
 
@@ -656,13 +656,13 @@ Then the loop inside `spin`:
 
 - [ ] **Step 4: Run the tests to verify they pass**
 
-Run: `npx vitest run src/wheel/useSpin.test.ts`
+Run: `npx vitest run src/spin/useSpin.test.ts`
 Expected: PASS, including the two existing `levelRef` tests — one registers and spins, the other unregisters with `(null)` and expects nothing animated.
 
 - [ ] **Step 5: Commit**
 
 ```bash
-git add src/wheel/useSpin.ts src/wheel/useSpin.test.ts
+git add src/spin/useSpin.ts src/spin/useSpin.test.ts
 git commit -m "fix(wheel): counter-rotate a level element by where its wedge is now"
 ```
 
@@ -904,11 +904,11 @@ belongs on the prop, which is the public surface; the hook's field says what it
 produces.
 
 **Files:**
-- Modify: `src/wheel/useSpin.ts`
+- Modify: `src/spin/useSpin.ts`
 
 - [ ] **Step 1: Cut the duplicated halves**
 
-In `src/wheel/useSpin.ts`, on the `UseSpinResult` type:
+In `src/spin/useSpin.ts`, on the `UseSpinResult` type:
 
 - `layoutSegments` — `Wheel`'s `layoutFrom` prop carries the morph rationale. Leave one line here: `/** The roster layouts resolve against, which a morph holds still. */`
 - `levelRef` — the comment is verbatim on `Wheel`'s prop. Leave one line: `/** Registers a level group so a spin can counter-rotate it. */`
@@ -924,7 +924,7 @@ Expected: all clean. This task changes only comments; a failure means something 
 - [ ] **Step 3: Commit**
 
 ```bash
-git add src/wheel/useSpin.ts
+git add src/spin/useSpin.ts
 git commit -m "docs(wheel): keep each rationale on the surface that owns it"
 ```
 

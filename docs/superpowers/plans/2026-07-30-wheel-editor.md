@@ -56,7 +56,7 @@ comes from the `@weasel-js/labkit/weasel-ui` passthrough.
 
 **Modified:**
 
-- `src/wheel/palette.ts` — **new**, extracted from `Wheel.tsx` so recipes can resolve a segment's effective color
+- `src/color/palette.ts` — **new**, extracted from `Wheel.tsx` so recipes can resolve a segment's effective color
 - `src/wheel/Wheel.tsx` — imports the extracted palette
 - `src/main.tsx` — hash routing
 - `src/App.tsx` — reads the preset instead of holding constants
@@ -197,13 +197,13 @@ git commit -m "feat(editor): add labkit and hash routing to #/edit"
 The `recolor` recipe needs a segment's *effective* color — the one the wheel actually paints, which falls back to a palette entry when `segment.color` is undefined. That palette is currently private to `Wheel.tsx`.
 
 **Files:**
-- Create: `src/wheel/palette.ts`
-- Create: `src/wheel/palette.test.ts`
+- Create: `src/color/palette.ts`
+- Create: `src/color/palette.test.ts`
 - Modify: `src/wheel/Wheel.tsx:7` and `:31`
 
 - [ ] **Step 1: Write the failing test**
 
-Create `src/wheel/palette.test.ts`:
+Create `src/color/palette.test.ts`:
 
 ```ts
 import { describe, expect, it } from 'vitest'
@@ -232,12 +232,12 @@ describe('effectiveColor', () => {
 
 - [ ] **Step 2: Run the test and verify it fails**
 
-Run: `npm test -- src/wheel/palette.test.ts`
+Run: `npm test -- src/color/palette.test.ts`
 Expected: FAIL — cannot resolve `./palette`
 
 - [ ] **Step 3: Write the implementation**
 
-Create `src/wheel/palette.ts`:
+Create `src/color/palette.ts`:
 
 ```ts
 import type { Segment } from './types'
@@ -258,7 +258,7 @@ export function effectiveColor(segments: Segment[], id: string): string | null {
 
 - [ ] **Step 4: Run the test and verify it passes**
 
-Run: `npm test -- src/wheel/palette.test.ts`
+Run: `npm test -- src/color/palette.test.ts`
 Expected: PASS, 3 tests
 
 - [ ] **Step 5: Point `Wheel.tsx` at the extracted palette**
@@ -283,7 +283,7 @@ Expected: PASS — all pre-existing wheel tests still green
 - [ ] **Step 7: Commit**
 
 ```bash
-git add src/wheel/palette.ts src/wheel/palette.test.ts src/wheel/Wheel.tsx
+git add src/color/palette.ts src/color/palette.test.ts src/wheel/Wheel.tsx
 git commit -m "refactor(wheel): extract the palette so recipes can resolve colors"
 ```
 
@@ -3697,7 +3697,7 @@ Only if the manual pass turned up a fix.
 
 ## Notes for the implementer
 
-- **Do not modify `src/wheel/morph.ts`.** Last-write-wins composition is a deliberate choice recorded in the spec, not an oversight. If two tricks fight over a weight, the fix is the conflict badge and trick ordering.
+- **Do not modify `src/spin/morph.ts`.** Last-write-wins composition is a deliberate choice recorded in the spec, not an oversight. If two tricks fight over a weight, the fix is the conflict badge and trick ordering.
 - **`writes()` must stay in sync with `resolve()`.** Task 5's final test asserts this for `takeover`; hold the same standard when adding a recipe.
 - **Recipes never import React.** They emit `RecipeField` descriptors and the editor renders them. This is what keeps `tricks/` testable as pure data.
 - **A recipe that cannot run is disabled, never dropped.** Silently losing a trick is worse than showing it switched off.

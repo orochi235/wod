@@ -1,6 +1,6 @@
+import { curveAt, DEFAULT_SETTLE_CURVE, initialSlope, isSettleCurve } from '../spin/curve'
+import { type RotationTrack, rotationTrack } from '../spin/rotation'
 import { createGrid, onsetsOf, type PegSchedule } from './conductor'
-import { curveAt, DEFAULT_SETTLE_CURVE, initialSlope, isSettleCurve } from './curve'
-import { type RotationTrack, rotationTrack } from './rotation'
 import type { Curve, SpinConfig } from './types'
 
 const NAMED: Record<string, Curve> = {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { hexNumber } from '../wheel/hex'
+import { hexNumber } from '../color/hex'
 import type { Morph, Segment } from '../wheel/types'
 import golden from './__fixtures__/morph-golden.json'
 import { segmentsAt } from './compose'

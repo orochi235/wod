@@ -1,4 +1,4 @@
-import type { OutagePlan } from '../wheel/outage'
+import type { OutagePlan } from '../spin/outage'
 import { BLOW_MS, escalation, type Shot } from './schedule'
 
 /** A shot more than this late is skipped: a hidden tab must not come back to a burst. */

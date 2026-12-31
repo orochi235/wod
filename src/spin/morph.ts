@@ -1,5 +1,5 @@
 import { segmentsAt } from '../clock/compose'
-import type { Morph, Segment } from './types'
+import type { Morph, Segment } from '../wheel/types'
 
 /**
  * The weight distribution the pointer will meet when the wheel stops. Selection

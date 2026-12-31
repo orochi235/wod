@@ -1,4 +1,4 @@
-import type { Curve } from './types'
+import type { Curve } from '../wheel/types'
 
 /** The settle the design defaults to: k ≈ 0.33, so the break covers about a third of the ground. */
 export const DEFAULT_SETTLE_CURVE: Curve = [0.33, 1, 0.68, 1]

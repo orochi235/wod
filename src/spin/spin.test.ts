@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { angleToSegment, arcs, pointerTurn, restingRotationDeg } from './geometry'
+import { angleToSegment, arcs, pointerTurn, restingRotationDeg } from '../wheel/geometry'
+import type { Morph, Segment, SpinConfig } from '../wheel/types'
 import { landingSegments } from './morph'
 import type { Rng } from './selection'
 import { forced, weightedRandom } from './selection'
 import { CATCH_REACH, caughtLandingTurn, planSpin } from './spin'
-import type { Morph, Segment, SpinConfig } from './types'
 
 function lcg(seed: number): Rng {
   let state = seed

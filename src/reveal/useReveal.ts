@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
+import type { Landing } from '../spin/useSpin'
 import type { Reveal, Segment } from '../wheel/types'
-import type { Landing } from '../wheel/useSpin'
 
 export type Shown = { segment: Segment; reveal: Reveal }
 

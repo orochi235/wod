@@ -30,7 +30,7 @@
 | `src/wheel/useWheelAngle.ts` | *new* — the rotor's angle and speed, sampled per frame off the composited transform. |
 | `src/wheel/flapper.ts` | *new* — deflection as a pure function of angle, pegs, and geometry. |
 | `src/wheel/flapperAudio.ts` | *new* — one click per peg crossing, gated on a user gesture. |
-| `src/wheel/spin.ts` | folds a planned catch into the resting angle. |
+| `src/spin/spin.ts` | folds a planned catch into the resting angle. |
 | `src/preset/types.ts` | `Preset` version 5, optional `theme`. |
 | `src/preset/storage.ts` | `readTheme`, and the version gate accepting 1–5. |
 | `src/editor/ThemePanel.tsx` | *new* — picks a theme, so the look is reachable without editing JSON. |
@@ -2132,8 +2132,8 @@ when it always was. A catch resolved after the fact would contradict the
 announced winner and break forced targets.
 
 **Files:**
-- Modify: `src/wheel/spin.ts`
-- Modify: `src/wheel/spin.test.ts`
+- Modify: `src/spin/spin.ts`
+- Modify: `src/spin/spin.test.ts`
 
 `planSpin` already picks a winner and *then* jitters a landing turn inside that
 winner's arc, keeping `EDGE_INSET` clear of both edges. The catch goes in the
@@ -2142,7 +2142,7 @@ guard holds by construction rather than by care.
 
 - [ ] **Step 1: Write the failing test**
 
-Append to `src/wheel/spin.test.ts`:
+Append to `src/spin/spin.test.ts`:
 
 ```ts
 import { CATCH_REACH, caughtLandingTurn } from './spin'
@@ -2193,12 +2193,12 @@ describe('caughtLandingTurn', () => {
 
 - [ ] **Step 2: Run the test to verify it fails**
 
-Run: `npx vitest run src/wheel/spin.test.ts`
+Run: `npx vitest run src/spin/spin.test.ts`
 Expected: FAIL — "caughtLandingTurn is not a function".
 
 - [ ] **Step 3: Write the implementation**
 
-Append to `src/wheel/spin.ts`:
+Append to `src/spin/spin.ts`:
 
 ```ts
 /** How far off a peg the arm holds the wheel, in turns. */
@@ -2255,12 +2255,12 @@ export function caughtLandingTurn(
 
 - [ ] **Step 4: Run the tests**
 
-Run: `npx vitest run src/wheel/spin.test.ts`
+Run: `npx vitest run src/spin/spin.test.ts`
 Expected: PASS.
 
 - [ ] **Step 5: Write the failing test for the plan**
 
-Append to `src/wheel/spin.test.ts`:
+Append to `src/spin/spin.test.ts`:
 
 ```ts
 it('plans a caught landing inside the winner it already chose', () => {
@@ -2295,7 +2295,7 @@ if it is not already there.
 
 - [ ] **Step 6: Take the peg mode in planSpin**
 
-In `src/wheel/spin.ts`, import the peg helpers:
+In `src/spin/spin.ts`, import the peg helpers:
 
 ```ts
 import { type PegMode, pegAngles } from './pegs'

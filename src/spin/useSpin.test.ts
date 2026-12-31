@@ -3,9 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, type MockInstance, vi } fr
 import { segmentsAt } from '../clock/compose'
 import { type Motion, WHEEL } from '../clock/motion'
 import { fakeMotion } from '../clock/testing'
+import type { Morph, Segment, SpinConfig } from '../wheel/types'
 import { landingSegments } from './morph'
 import { forced } from './selection'
-import type { Morph, Segment, SpinConfig } from './types'
 import { useSpin } from './useSpin'
 
 const DURATION_MS = 4500

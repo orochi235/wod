@@ -4,7 +4,7 @@
 
 **Goal:** Give wedge color assignment one owner, so the color a trick animates from is the color the wheel is painting.
 
-**Architecture:** A pure `assignColors` in `src/wheel/colors.ts` runs inside `resolveTricks`, between its provide and resolve passes — the only point where the roster is complete and no color has been read. `effectiveColor` and `usePresence.withColor` both go away. `usePresence` reports the ids it is still drawing through a ref so an exiting wedge keeps its swatch, and a `choose` callback lets a consumer override the palette pick without overriding authored colors.
+**Architecture:** A pure `assignColors` in `src/color/colors.ts` runs inside `resolveTricks`, between its provide and resolve passes — the only point where the roster is complete and no color has been read. `effectiveColor` and `usePresence.withColor` both go away. `usePresence` reports the ids it is still drawing through a ref so an exiting wedge keeps its swatch, and a `choose` callback lets a consumer override the palette pick without overriding authored colors.
 
 **Tech Stack:** TypeScript, React 19, Vitest, Testing Library, Biome.
 
@@ -20,7 +20,7 @@
 
 **How a wedge gets a color today.** `Segment.color` is optional. A wedge with no
 authored color takes one from `DEFAULT_PALETTE` (six hex strings in
-`src/wheel/palette.ts`). Two different pieces of code do that assignment by two
+`src/color/palette.ts`). Two different pieces of code do that assignment by two
 different rules, which is the bug:
 
 - `effectiveColor(segments, id)` in `palette.ts` returns `segments[i].color ??
@@ -62,10 +62,10 @@ are colocated as `*.test.ts` / `*.test.tsx`.
 
 | File | Responsibility |
 |---|---|
-| `src/wheel/colors.ts` | **Create.** Pure assignment: `assignColors`, `ChooseColor`, `ColorContext`, `ColorState`, `RetainedIds`. |
-| `src/wheel/colors.test.ts` | **Create.** Unit tests for the rule, including the ones relocated from `usePresence.test.tsx`. |
-| `src/wheel/palette.ts` | **Modify.** Delete `effectiveColor`; keep `DEFAULT_PALETTE`, `paletteColor`. |
-| `src/wheel/palette.test.ts` | **Modify.** Delete the `effectiveColor` block; test `paletteColor`. |
+| `src/color/colors.ts` | **Create.** Pure assignment: `assignColors`, `ChooseColor`, `ColorContext`, `ColorState`, `RetainedIds`. |
+| `src/color/colors.test.ts` | **Create.** Unit tests for the rule, including the ones relocated from `usePresence.test.tsx`. |
+| `src/color/palette.ts` | **Modify.** Delete `effectiveColor`; keep `DEFAULT_PALETTE`, `paletteColor`. |
+| `src/color/palette.test.ts` | **Modify.** Delete the `effectiveColor` block; test `paletteColor`. |
 | `src/tricks/resolve.ts` | **Modify.** Optional 6th `colorState` param; assign between passes; return `colors`. |
 | `src/transition/usePresence.ts` | **Modify.** Delete `withColor` and its ref; write retained ids to a ref prop. |
 | `src/wheel/Wheel.tsx` | **Modify.** Accept and forward the `retainedRef` prop. |
@@ -79,12 +79,12 @@ are colocated as `*.test.ts` / `*.test.tsx`.
 Pure module, no React, no wiring. Nothing else changes in this task.
 
 **Files:**
-- Create: `src/wheel/colors.ts`
-- Test: `src/wheel/colors.test.ts`
+- Create: `src/color/colors.ts`
+- Test: `src/color/colors.test.ts`
 
 - [ ] **Step 1: Write the failing tests**
 
-Create `src/wheel/colors.test.ts`:
+Create `src/color/colors.test.ts`:
 
 ```ts
 import { describe, expect, it } from 'vitest'
@@ -251,12 +251,12 @@ describe('assignColors choose', () => {
 
 - [ ] **Step 2: Run the tests to verify they fail**
 
-Run: `npx vitest run src/wheel/colors.test.ts`
+Run: `npx vitest run src/color/colors.test.ts`
 Expected: FAIL — `Failed to resolve import "./colors"`.
 
 - [ ] **Step 3: Write the implementation**
 
-Create `src/wheel/colors.ts`:
+Create `src/color/colors.ts`:
 
 ```ts
 import type { Origin } from '../compose/types'
@@ -350,7 +350,7 @@ export function assignColors(
 
 - [ ] **Step 4: Run the tests to verify they pass**
 
-Run: `npx vitest run src/wheel/colors.test.ts`
+Run: `npx vitest run src/color/colors.test.ts`
 Expected: PASS, 15 tests.
 
 - [ ] **Step 5: Run the full suite and format**
@@ -361,7 +361,7 @@ Expected: 78 files, 1011 tests passing (996 + 15).
 - [ ] **Step 6: Commit**
 
 ```bash
-git add src/wheel/colors.ts src/wheel/colors.test.ts
+git add src/color/colors.ts src/color/colors.test.ts
 git commit -m "feat(wheel): assign a palette color by id, in one pure place"
 ```
 
@@ -913,8 +913,8 @@ git commit -m "fix(spin): resolve a spin against the colors the wheel is paintin
 - Modify: `src/tricks/recipes/recolor.ts:39`
 - Modify: `src/tricks/recipes/swap.ts:18-24`
 - Modify: `src/tricks/recipes/takeover.ts:113`, `:153`
-- Modify: `src/wheel/palette.ts`
-- Modify: `src/wheel/palette.test.ts`
+- Modify: `src/color/palette.ts`
+- Modify: `src/color/palette.test.ts`
 - Test: `src/tricks/recipes/recolor.test.ts`
 
 - [ ] **Step 1: Write the failing test**
@@ -1054,7 +1054,7 @@ import { effectiveColor } from '../../wheel/palette'
 
 - [ ] **Step 6: Delete `effectiveColor`**
 
-In `src/wheel/palette.ts`, delete the docstring and the function, leaving:
+In `src/color/palette.ts`, delete the docstring and the function, leaving:
 
 ```ts
 export const DEFAULT_PALETTE = ['#f4a261', '#2a9d8f', '#e76f51', '#e9c46a', '#8ab17d', '#5f8dd3']
@@ -1066,7 +1066,7 @@ export function paletteColor(index: number): string {
 
 The `import type { Segment } from './types'` line becomes unused — delete it too.
 
-Replace `src/wheel/palette.test.ts` entirely with:
+Replace `src/color/palette.test.ts` entirely with:
 
 ```ts
 import { describe, expect, it } from 'vitest'
@@ -1085,7 +1085,7 @@ describe('paletteColor', () => {
 
 - [ ] **Step 7: Run the tests to verify they pass**
 
-Run: `npx vitest run src/tricks src/wheel/palette.test.ts`
+Run: `npx vitest run src/tricks src/color/palette.test.ts`
 Expected: PASS. If a `swap` or `takeover` test fails asserting a specific hex,
 read it before changing it — a test that hardcoded a by-position palette color is
 asserting the old bug and its expected value should change; a test asserting a
@@ -1099,7 +1099,7 @@ Expected: all passing.
 - [ ] **Step 9: Commit**
 
 ```bash
-git add src/tricks/recipes src/wheel/palette.ts src/wheel/palette.test.ts
+git add src/tricks/recipes src/color/palette.ts src/color/palette.test.ts
 git commit -m "feat(tricks): start a color morph from the color the wheel paints"
 ```
 

@@ -4,14 +4,14 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { composeSegments, sameFrame } from '../clock/compose'
 import { cueMorphs } from '../clock/morphVoices'
 import type { Motion } from '../clock/motion'
+import type { PegMode } from '../wheel/pegs'
+import type { Morph, Segment, SpinConfig } from '../wheel/types'
 import { angleVoice } from './anglePatch'
 import type { OutagePlan } from './outage'
-import type { PegMode } from './pegs'
 import { invertTrack, type RotationTrack } from './rotation'
 import type { SelectionStrategy } from './selection'
 import { cryptoRng, weightedRandom } from './selection'
 import { planShow, type Show } from './show'
-import type { Morph, Segment, SpinConfig } from './types'
 
 export const REDUCED_MOTION_MS = 300
 

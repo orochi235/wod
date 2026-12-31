@@ -22,16 +22,16 @@
 
 **Modified:**
 - `src/wheel/geometry.ts:92-100` — `targetRotationDeg` → `restingRotationDeg`, revolutions removed
-- `src/wheel/spin.ts:6-13,45-51` — `SpinPlan.targetRotationDeg` → `restingRotationDeg`
+- `src/spin/spin.ts:6-13,45-51` — `SpinPlan.targetRotationDeg` → `restingRotationDeg`
 - `src/wheel/types.ts:40-46` — `SpinConfig` gains `direction`
-- `src/wheel/useSpin.ts:69-140` — direction-aware delta, resting-angle sign fix, `SpinOverride`
+- `src/spin/useSpin.ts:69-140` — direction-aware delta, resting-angle sign fix, `SpinOverride`
 - `src/preset/types.ts` — `ScriptedSpin`, `Motion`, `Target`, branch tree types, `Preset` v2
 - `src/preset/defaults.ts` — default preset in v2 shape
 - `src/preset/storage.ts:67-100` — v1→v2 migration, spin and branch parsing
 - `src/App.tsx:16-34,47` — read `spin.motion`, resolve on click
 - `src/editor/Editor.tsx:28-47` — read `spin.motion`
 
-**Test files updated:** `src/wheel/geometry.test.ts`, `src/wheel/spin.test.ts`, `src/wheel/useSpin.test.ts`, `src/preset/storage.test.ts`
+**Test files updated:** `src/wheel/geometry.test.ts`, `src/spin/spin.test.ts`, `src/spin/useSpin.test.ts`, `src/preset/storage.test.ts`
 
 Run all tests with `npm test`. Run one file with `npx vitest run src/path/file.test.ts`.
 
@@ -43,10 +43,10 @@ Run all tests with `npm test`. Run one file with `npx vitest run src/path/file.t
 
 **Files:**
 - Modify: `src/wheel/geometry.ts:92-100`
-- Modify: `src/wheel/spin.ts:1-13,45-51`
-- Modify: `src/wheel/useSpin.ts:90`
+- Modify: `src/spin/spin.ts:1-13,45-51`
+- Modify: `src/spin/useSpin.ts:90`
 - Test: `src/wheel/geometry.test.ts:182-198,238-241`
-- Test: `src/wheel/spin.test.ts:61,65-69,80,106`
+- Test: `src/spin/spin.test.ts:61,65-69,80,106`
 
 - [ ] **Step 1: Update the geometry tests to the new signature**
 
@@ -121,13 +121,13 @@ Expected: PASS
 
 - [ ] **Step 5: Update `SpinPlan` and its producer**
 
-In `src/wheel/spin.ts`, change the import on line 1:
+In `src/spin/spin.ts`, change the import on line 1:
 
 ```ts
 import { arcs, restingRotationDeg } from './geometry'
 ```
 
-Replace the `SpinPlan` type at `src/wheel/spin.ts:6-13`:
+Replace the `SpinPlan` type at `src/spin/spin.ts:6-13`:
 
 ```ts
 export type SpinPlan = {
@@ -141,7 +141,7 @@ export type SpinPlan = {
 }
 ```
 
-Replace the return block at `src/wheel/spin.ts:45-51`:
+Replace the return block at `src/spin/spin.ts:45-51`:
 
 ```ts
   return {
@@ -154,7 +154,7 @@ Replace the return block at `src/wheel/spin.ts:45-51`:
 
 - [ ] **Step 6: Update the consumer in `useSpin`**
 
-Replace `src/wheel/useSpin.ts:90`:
+Replace `src/spin/useSpin.ts:90`:
 
 ```ts
       const delta = config.fullSpins * 360 + ((((plan.restingRotationDeg - from) % 360) + 360) % 360)
@@ -162,13 +162,13 @@ Replace `src/wheel/useSpin.ts:90`:
 
 - [ ] **Step 7: Update the spin tests**
 
-In `src/wheel/spin.test.ts`, replace line 61:
+In `src/spin/spin.test.ts`, replace line 61:
 
 ```ts
       expect(angleToSegment(landing, pointerTurn(plan.restingRotationDeg))).toBe(plan.winnerId)
 ```
 
-Replace the whole test at `src/wheel/spin.test.ts:65-69` — revolutions are no longer planSpin's concern, so this now pins the resting angle's range instead. Revolutions get their own assertion in Task 2's `useSpin` tests:
+Replace the whole test at `src/spin/spin.test.ts:65-69` — revolutions are no longer planSpin's concern, so this now pins the resting angle's range instead. Revolutions get their own assertion in Task 2's `useSpin` tests:
 
 ```ts
   it('reports a resting angle inside a single revolution', () => {
@@ -198,7 +198,7 @@ Expected: PASS — all files. Behavior is unchanged; this is a pure rename plus 
 - [ ] **Step 9: Commit**
 
 ```bash
-git add src/wheel/geometry.ts src/wheel/geometry.test.ts src/wheel/spin.ts src/wheel/spin.test.ts src/wheel/useSpin.ts
+git add src/wheel/geometry.ts src/wheel/geometry.test.ts src/spin/spin.ts src/spin/spin.test.ts src/spin/useSpin.ts
 git commit -m "refactor(wheel): let the animator own revolutions
 
 targetRotationDeg baked in fullSpins * 360 and useSpin added it a second
@@ -215,13 +215,13 @@ Renamed to restingRotationDeg because it no longer returns the target."
 
 **Files:**
 - Modify: `src/wheel/types.ts:40-46`
-- Modify: `src/wheel/useSpin.ts:88-91,125`
+- Modify: `src/spin/useSpin.ts:88-91,125`
 - Modify: `src/App.tsx:21-29`, `src/editor/Editor.tsx:37-45`
-- Test: `src/wheel/useSpin.test.ts`
+- Test: `src/spin/useSpin.test.ts`
 
 - [ ] **Step 1: Write the failing tests**
 
-Append to `src/wheel/useSpin.test.ts`, inside the existing `describe('useSpin', …)`. This file already provides everything needed: `harness` (from `installHarness()` in `beforeEach`), `renderSpin(config)`, `degreesOf(keyframe)`, and the `PLAIN` config literal.
+Append to `src/spin/useSpin.test.ts`, inside the existing `describe('useSpin', …)`. This file already provides everything needed: `harness` (from `installHarness()` in `beforeEach`), `renderSpin(config)`, `degreesOf(keyframe)`, and the `PLAIN` config literal.
 
 Task 1 already added `it('turns the requested number of revolutions', …)`, which pins the clockwise magnitude — do not duplicate it. Add only `direction: 'cw'` to that test's config, plus the two below.
 
@@ -260,11 +260,11 @@ Note the `fullSpins` values: **never use 6**, which is the production default (`
   })
 ```
 
-The `MORPHING` literal at `src/wheel/useSpin.test.ts:40-45` needs `direction: 'cw',` added once Step 3 lands; `PLAIN` spreads it, so it inherits.
+The `MORPHING` literal at `src/spin/useSpin.test.ts:40-45` needs `direction: 'cw',` added once Step 3 lands; `PLAIN` spreads it, so it inherits.
 
 - [ ] **Step 2: Run the tests to verify they fail**
 
-Run: `npx vitest run src/wheel/useSpin.test.ts`
+Run: `npx vitest run src/spin/useSpin.test.ts`
 Expected: FAIL — TypeScript rejects `direction` as an unknown property on `SpinConfig`.
 
 - [ ] **Step 3: Add `direction` to `SpinConfig`**
@@ -287,7 +287,7 @@ Required, not optional: the compiler then enumerates every construction site rat
 
 - [ ] **Step 4: Implement the direction-aware delta and fix the sign bug**
 
-Replace `src/wheel/useSpin.ts:88-91`:
+Replace `src/spin/useSpin.ts:88-91`:
 
 ```ts
       // Continue from the resting angle: add the requested revolutions plus
@@ -303,7 +303,7 @@ Replace `src/wheel/useSpin.ts:88-91`:
       const to = from + delta
 ```
 
-Replace `src/wheel/useSpin.ts:125`:
+Replace `src/spin/useSpin.ts:125`:
 
 ```ts
           // JavaScript's % keeps the sign of the dividend, so a counter-clockwise
@@ -339,7 +339,7 @@ Expected: PASS. If other test files construct a `SpinConfig` literal, TypeScript
 - [ ] **Step 7: Commit**
 
 ```bash
-git add src/wheel/types.ts src/wheel/useSpin.ts src/wheel/useSpin.test.ts src/App.tsx src/editor/Editor.tsx
+git add src/wheel/types.ts src/spin/useSpin.ts src/spin/useSpin.test.ts src/App.tsx src/editor/Editor.tsx
 git commit -m "feat(wheel): spin counter-clockwise
 
 Adds SpinConfig.direction and the reverse delta. Also fixes a latent sign
@@ -1358,13 +1358,13 @@ winner is caused by a modifier rather than a fresh draw."
 The last wire. `useSpin.spin()` gains an override so a resolved spin can supply its own segments, config, and winner for one spin without changing the hook's props.
 
 **Files:**
-- Modify: `src/wheel/useSpin.ts:11-18,69-140`
+- Modify: `src/spin/useSpin.ts:11-18,69-140`
 - Modify: `src/App.tsx`
 - Test: `src/App.test.tsx`
 
 - [ ] **Step 1: Write the failing test**
 
-The override plumbing is what this task adds, so that is what gets tested. It goes in `src/wheel/useSpin.test.ts`, which already has the animation harness. Add `forced` to that file's imports from `./selection`, and `Segment` to its type imports if not already present.
+The override plumbing is what this task adds, so that is what gets tested. It goes in `src/spin/useSpin.test.ts`, which already has the animation harness. Add `forced` to that file's imports from `./selection`, and `Segment` to its type imports if not already present.
 
 ```ts
   it('spins the override segments, config, and strategy instead of the props', async () => {
@@ -1397,12 +1397,12 @@ The override plumbing is what this task adds, so that is what gets tested. It go
 
 - [ ] **Step 2: Run to verify it fails**
 
-Run: `npx vitest run src/wheel/useSpin.test.ts`
+Run: `npx vitest run src/spin/useSpin.test.ts`
 Expected: FAIL — TypeScript rejects the object argument, because `spin` currently takes a `SelectionStrategy`.
 
 - [ ] **Step 3: Add the spin override to `useSpin`**
 
-Replace `src/wheel/useSpin.ts:11-18`:
+Replace `src/spin/useSpin.ts:11-18`:
 
 ```ts
 /**
@@ -1426,7 +1426,7 @@ export type UseSpinResult = {
 }
 ```
 
-Replace the opening of the `spin` callback at `src/wheel/useSpin.ts:69-82`:
+Replace the opening of the `spin` callback at `src/spin/useSpin.ts:69-82`:
 
 ```ts
   const spin = useCallback(
@@ -1510,7 +1510,7 @@ Replace the button handler at `src/App.tsx:47`:
 
 - [ ] **Step 5: Run the useSpin tests**
 
-Run: `npx vitest run src/wheel/useSpin.test.ts`
+Run: `npx vitest run src/spin/useSpin.test.ts`
 Expected: PASS
 
 - [ ] **Step 6: Run everything**
@@ -1521,7 +1521,7 @@ Expected: PASS
 - [ ] **Step 7: Commit**
 
 ```bash
-git add src/wheel/useSpin.ts src/wheel/useSpin.test.ts src/App.tsx
+git add src/spin/useSpin.ts src/spin/useSpin.test.ts src/App.tsx
 git commit -m "feat(app): spin through the branch resolver
 
 useSpin gains a per-spin override so a resolved scripted spin can supply
@@ -1539,6 +1539,6 @@ The hook still knows nothing about branching."
 
 **Do not add cycle detection.** It is tempting when reading `MAX_DEPTH`, but inline replacements make cycles unauthorable. The `exhausted` arm exists to keep the cap observable for a future feature, not to catch loops today.
 
-**Known test gap: no end-to-end spin through `App`.** `src/App.test.tsx` never spins — jsdom provides no `Element.prototype.animate`, and the harness that stubs it (`installHarness`) is a private local in `src/wheel/useSpin.test.ts`. So the chain "click Spin → resolve branches → animate the right winner" is covered in two halves (resolver unit tests in Task 7, override plumbing in Task 8) plus `tsc` on the join, but not as one path.
+**Known test gap: no end-to-end spin through `App`.** `src/App.test.tsx` never spins — jsdom provides no `Element.prototype.animate`, and the harness that stubs it (`installHarness`) is a private local in `src/spin/useSpin.test.ts`. So the chain "click Spin → resolve branches → animate the right winner" is covered in two halves (resolver unit tests in Task 7, override plumbing in Task 8) plus `tsc` on the join, but not as one path.
 
 Closing it means extracting `installHarness` into a shared test helper — say `src/wheel/testing/animation.ts` — and importing it from both files. That is a worthwhile follow-up but it is test infrastructure, not this feature, and doing it inside Task 8 would mix a refactor into the riskiest commit. Do it separately if you want the coverage.

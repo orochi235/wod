@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import type { Origin } from '../compose/types'
+import type { Segment } from '../wheel/types'
 import { assignColors } from './colors'
 import { DEFAULT_PALETTE } from './palette'
-import type { Segment } from './types'
 
 const segment = (id: string, color?: string): Segment =>
   color === undefined ? { id, label: id, weight: 1 } : { id, label: id, weight: 1, color }

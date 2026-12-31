@@ -1,7 +1,7 @@
 import { createKlieg, type FireOptions, type Klieg } from 'klieg'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { cryptoRng } from '../wheel/selection'
-import type { Landing } from '../wheel/useSpin'
+import { cryptoRng } from '../spin/selection'
+import type { Landing } from '../spin/useSpin'
 import { type BannerStyle, rollStyle } from './style'
 
 /**

@@ -1,6 +1,6 @@
 import type { Origin } from '../compose/types'
+import type { Segment } from '../wheel/types'
 import { DEFAULT_PALETTE } from './palette'
-import type { Segment } from './types'
 
 export type ColorContext = {
   index: number

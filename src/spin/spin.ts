@@ -1,8 +1,8 @@
-import { arcs, restingRotationDeg } from './geometry'
+import { arcs, restingRotationDeg } from '../wheel/geometry'
+import { type PegMode, pegAngles } from '../wheel/pegs'
+import type { Segment, SpinConfig } from '../wheel/types'
 import { landingSegments } from './morph'
-import { type PegMode, pegAngles } from './pegs'
 import type { Rng, SelectionStrategy } from './selection'
-import type { Segment, SpinConfig } from './types'
 
 export type SpinPlan = {
   winnerId: string

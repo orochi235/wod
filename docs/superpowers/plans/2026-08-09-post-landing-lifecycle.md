@@ -17,8 +17,8 @@
 | File | Responsibility |
 |---|---|
 | `src/wheel/types.ts` | Modify: `MorphKeyframe.reveal?: Reveal \| null` |
-| `src/wheel/morph.ts` | Modify: `sampleReveal` + wire into `applyMorphs` |
-| `src/wheel/useSpin.ts` | Modify: `Landing`, replacing `winnerId` and `onLanded` |
+| `src/spin/morph.ts` | Modify: `sampleReveal` + wire into `applyMorphs` |
+| `src/spin/useSpin.ts` | Modify: `Landing`, replacing `winnerId` and `onLanded` |
 | `src/tricks/types.ts` | Modify: `Write.property` gains `'reveal'` |
 | `src/tricks/recipes/swap.ts` | Modify: trade `reveal` |
 | `src/reveal/useReveal.ts` | Create: the state machine |
@@ -38,13 +38,13 @@ Commands: `npx vitest run <path>` for one file, `npm test` for the suite, `npm r
 
 **Files:**
 - Modify: `src/wheel/types.ts:30-37`
-- Modify: `src/wheel/morph.ts:117-152`
+- Modify: `src/spin/morph.ts:117-152`
 - Modify: `src/tricks/types.ts:8-11`
-- Test: `src/wheel/morph.test.ts`
+- Test: `src/spin/morph.test.ts`
 
 - [ ] **Step 1: Write the failing tests**
 
-Append to `src/wheel/morph.test.ts`, inside the top-level `describe` block:
+Append to `src/spin/morph.test.ts`, inside the top-level `describe` block:
 
 ```ts
   describe('reveal', () => {
@@ -98,7 +98,7 @@ Append to `src/wheel/morph.test.ts`, inside the top-level `describe` block:
 
 - [ ] **Step 2: Run to verify they fail**
 
-Run: `npx vitest run src/wheel/morph.test.ts`
+Run: `npx vitest run src/spin/morph.test.ts`
 Expected: FAIL — TypeScript rejects `reveal` on `MorphKeyframe`, so the file does not compile.
 
 - [ ] **Step 3: Add the field**
@@ -120,7 +120,7 @@ export type MorphKeyframe = {
 
 - [ ] **Step 4: Add the sampler**
 
-In `src/wheel/morph.ts`, change the import on line 1 to include `Reveal`:
+In `src/spin/morph.ts`, change the import on line 1 to include `Reveal`:
 
 ```ts
 import type { EasingName, Media, Morph, MorphKeyframe, Reveal, Segment } from './types'
@@ -157,7 +157,7 @@ function sampleReveal(
 
 - [ ] **Step 5: Wire it into `applyMorphs`**
 
-In `src/wheel/morph.ts`, inside the `for (const morph of relevant)` loop, after the `media` lines (line 148):
+In `src/spin/morph.ts`, inside the `for (const morph of relevant)` loop, after the `media` lines (line 148):
 
 ```ts
       const reveal = sampleReveal(morph.keyframes, p, out.reveal)
@@ -178,13 +178,13 @@ export type Write = {
 
 - [ ] **Step 7: Run the morph tests**
 
-Run: `npx vitest run src/wheel/morph.test.ts`
+Run: `npx vitest run src/spin/morph.test.ts`
 Expected: PASS, all tests including the four new ones.
 
 - [ ] **Step 8: Commit**
 
 ```bash
-git add src/wheel/types.ts src/wheel/morph.ts src/wheel/morph.test.ts src/tricks/types.ts
+git add src/wheel/types.ts src/spin/morph.ts src/spin/morph.test.ts src/tricks/types.ts
 git commit -m "feat(morph): make reveal a discrete morphable property"
 ```
 
@@ -326,13 +326,13 @@ git commit -m "fix(swap): trade the reveal with the identity"
 ## Task 3: `Landing` replaces `winnerId` and `onLanded`
 
 **Files:**
-- Modify: `src/wheel/useSpin.ts:28-183`
+- Modify: `src/spin/useSpin.ts:28-183`
 - Modify: `src/App.tsx:60-114`
-- Test: `src/wheel/useSpin.test.ts`
+- Test: `src/spin/useSpin.test.ts`
 
 - [ ] **Step 1: Write the failing tests**
 
-Append to `src/wheel/useSpin.test.ts`, inside its top-level `describe`:
+Append to `src/spin/useSpin.test.ts`, inside its top-level `describe`:
 
 ```ts
   describe('landing', () => {
@@ -400,12 +400,12 @@ Append to `src/wheel/useSpin.test.ts`, inside its top-level `describe`:
 
 - [ ] **Step 2: Run to verify they fail**
 
-Run: `npx vitest run src/wheel/useSpin.test.ts`
+Run: `npx vitest run src/spin/useSpin.test.ts`
 Expected: FAIL — `landing` does not exist on the hook result.
 
 - [ ] **Step 3: Change the hook's shape**
 
-In `src/wheel/useSpin.ts`, replace the `UseSpinResult` type and the signature (lines 29-41):
+In `src/spin/useSpin.ts`, replace the `UseSpinResult` type and the signature (lines 29-41):
 
 ```ts
 /** A resolved spin. `id` is fresh per landing, so the same winner twice is two landings. */
@@ -499,7 +499,7 @@ Line 183:
 
 - [ ] **Step 9: Update the three existing assertions**
 
-In `src/wheel/useSpin.test.ts`:
+In `src/spin/useSpin.test.ts`:
 - line ~211: `expect(result.current.winnerId).toBe('beer')` → `expect(result.current.landing?.winner.id).toBe('beer')`
 - line ~452: `expect(result.current.winnerId).toBe('x')` → `expect(result.current.landing?.winner.id).toBe('x')`
 - line ~556: `expect(result.current.winnerId).toBe(seen[0])` → `expect(result.current.landing?.winner.id).toBe(seen[0])`
@@ -529,13 +529,13 @@ Replace the winner lookup (lines 85-87) — the comment goes with it, since `Lan
 
 - [ ] **Step 11: Run the tests and the typecheck**
 
-Run: `npx vitest run src/wheel/useSpin.test.ts src/App.test.tsx && npm run build`
+Run: `npx vitest run src/spin/useSpin.test.ts src/App.test.tsx && npm run build`
 Expected: PASS, and a clean typecheck. If `App.test.tsx` asserted on the result line it still passes — the rendered text is unchanged.
 
 - [ ] **Step 12: Commit**
 
 ```bash
-git add src/wheel/useSpin.ts src/wheel/useSpin.test.ts src/App.tsx
+git add src/spin/useSpin.ts src/spin/useSpin.test.ts src/App.tsx
 git commit -m "feat(spin): return a Landing instead of a bare winner id"
 ```
 

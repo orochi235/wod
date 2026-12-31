@@ -1798,13 +1798,13 @@ git commit -m "feat(compose): carry a slice override onto a feed wedge"
 ### Task 10: Freeze layout resolution while a spin holds the wheel
 
 **Files:**
-- Modify: `src/wheel/useSpin.ts`
+- Modify: `src/spin/useSpin.ts`
 - Modify: `src/App.tsx:62-65,111`
-- Test: `src/wheel/useSpin.test.ts`
+- Test: `src/spin/useSpin.test.ts`
 
 - [ ] **Step 1: Write the failing test**
 
-Add to `src/wheel/useSpin.test.ts`:
+Add to `src/spin/useSpin.test.ts`:
 
 ```ts
 it('exposes the landed frame as the layout geometry while a spin is held', async () => {
@@ -1841,12 +1841,12 @@ Follow the mocking this file already uses for `Element.prototype.animate`; the a
 
 - [ ] **Step 2: Run it to verify it fails**
 
-Run: `npx vitest run src/wheel/useSpin.test.ts`
+Run: `npx vitest run src/spin/useSpin.test.ts`
 Expected: FAIL — `layoutSegments` is not on the result.
 
 - [ ] **Step 3: Implement it**
 
-In `src/wheel/useSpin.ts`, add to `UseSpinResult`:
+In `src/spin/useSpin.ts`, add to `UseSpinResult`:
 
 ```ts
   /**
@@ -1910,7 +1910,7 @@ And pass both it and the preset's layout to the wheel:
 
 - [ ] **Step 5: Run the tests to verify they pass**
 
-Run: `npx vitest run src/wheel/useSpin.test.ts src/App.test.tsx`
+Run: `npx vitest run src/spin/useSpin.test.ts src/App.test.tsx`
 Expected: PASS.
 
 - [ ] **Step 6: Commit**
@@ -1918,7 +1918,7 @@ Expected: PASS.
 ```bash
 npm run build
 npm run check
-git add src/wheel/useSpin.ts src/wheel/useSpin.test.ts src/App.tsx
+git add src/spin/useSpin.ts src/spin/useSpin.test.ts src/App.tsx
 git commit -m "fix(wheel): resolve layouts against the landed frame during a spin"
 ```
 
@@ -1927,14 +1927,14 @@ git commit -m "fix(wheel): resolve layouts against the landed frame during a spi
 ### Task 11: Level frame counter-rotation
 
 **Files:**
-- Modify: `src/wheel/rotation.ts`
-- Modify: `src/wheel/useSpin.ts`
+- Modify: `src/spin/rotation.ts`
+- Modify: `src/spin/useSpin.ts`
 - Modify: `src/wheel/Wheel.tsx`, `src/wheel/SliceElements.tsx`
-- Test: `src/wheel/rotation.test.ts`, `src/wheel/useSpin.test.ts`
+- Test: `src/spin/rotation.test.ts`, `src/spin/useSpin.test.ts`
 
 - [ ] **Step 1: Write the failing track test**
 
-Add to `src/wheel/rotation.test.ts`:
+Add to `src/spin/rotation.test.ts`:
 
 ```ts
 describe('invertTrack', () => {
@@ -1971,12 +1971,12 @@ describe('invertTrack', () => {
 
 - [ ] **Step 2: Run it to verify it fails**
 
-Run: `npx vitest run src/wheel/rotation.test.ts`
+Run: `npx vitest run src/spin/rotation.test.ts`
 Expected: FAIL — `invertTrack` is not exported.
 
 - [ ] **Step 3: Implement invertTrack**
 
-Append to `src/wheel/rotation.ts`:
+Append to `src/spin/rotation.ts`:
 
 ```ts
 /** Matches the `rotate(Ndeg)` the track emits, so the inverse reads the same values back. */
@@ -2000,12 +2000,12 @@ export function invertTrack(track: RotationTrack, restingDeg: number): Keyframe[
 
 - [ ] **Step 4: Run it to verify it passes**
 
-Run: `npx vitest run src/wheel/rotation.test.ts`
+Run: `npx vitest run src/spin/rotation.test.ts`
 Expected: PASS.
 
 - [ ] **Step 5: Register level groups and animate them**
 
-In `src/wheel/useSpin.ts`, add a registrar mirroring `useEnter`'s, above the returned object:
+In `src/spin/useSpin.ts`, add a registrar mirroring `useEnter`'s, above the returned object:
 
 ```ts
   const levels = useRef(new Map<string, { element: SVGGElement; restingDeg: number }>()).current
@@ -2073,7 +2073,7 @@ In `src/App.tsx`, destructure `levelRef` from `useSpin` and pass `levelRef={leve
 
 - [ ] **Step 7: Write the failing integration test**
 
-Add to `src/wheel/useSpin.test.ts`:
+Add to `src/spin/useSpin.test.ts`:
 
 ```ts
 it('counter-animates a registered level group', () => {
@@ -2099,7 +2099,7 @@ Reuse the `config` and rotor-animation mocking the file already sets up.
 
 - [ ] **Step 8: Run the tests to verify they pass**
 
-Run: `npx vitest run src/wheel/useSpin.test.ts`
+Run: `npx vitest run src/spin/useSpin.test.ts`
 Expected: PASS.
 
 - [ ] **Step 9: Commit**

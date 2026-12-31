@@ -227,7 +227,7 @@ it returned. It exists so the operator learns that `Todd Bonzalez` renders as
 | `src/slice/ladder.ts` | **New.** Named ladders and the walk |
 | `src/wheel/Wheel.tsx` | Renders `SliceElement[]`; loses its inline label and flip logic |
 | `src/wheel/label.ts` | **Deleted.** Absorbed by `fit.ts` |
-| `src/wheel/useSpin.ts` | Counter-animates level groups from the rotation track |
+| `src/spin/useSpin.ts` | Counter-animates level groups from the rotation track |
 | `src/wheel/types.ts` | `Segment` gains optional `slice` |
 | `src/preset/types.ts` | `Preset` gains optional `slice` |
 | `src/preset/storage.ts` | Validates it, drops it when malformed |

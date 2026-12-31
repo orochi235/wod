@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
+import type { Curve } from '../wheel/types'
 import { DEFAULT_SETTLE_CURVE, parseCurve } from './curve'
 import { invertTrack, type RotationSpec, type RotationTrack, rotationTrack } from './rotation'
-import type { Curve } from './types'
 
 const SPEC: RotationSpec = {
   durationMs: 4000,

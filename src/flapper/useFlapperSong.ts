@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import type { RotationTrack } from '../spin/rotation'
 import type { PegSchedule } from '../wheel/conductor'
 import { fitSpin, scheduleFor } from '../wheel/fit'
 import { excerpt, type Melody, melodyUnits } from '../wheel/melody'
-import type { RotationTrack } from '../wheel/rotation'
 import { getSong } from '../wheel/songs'
 import type { SpinConfig } from '../wheel/types'
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
+import type { Segment, SpinConfig } from '../wheel/types'
 import { landingSegments } from './morph'
 import { planShow } from './show'
-import type { Segment, SpinConfig } from './types'
 
 const segments: Segment[] = [
   { id: 'a', label: 'A', weight: 1 },

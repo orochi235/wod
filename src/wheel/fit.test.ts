@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
+import { rotationTrack } from '../spin/rotation'
 import { createScheduledConductor } from './conductor'
 import { advanceAt, angleAt, angleOf, fitSpin, pegTimes, scheduleFor } from './fit'
 import { pegCrossings } from './flapper'
-import { rotationTrack } from './rotation'
 import type { SpinConfig } from './types'
 
 const config: SpinConfig = {

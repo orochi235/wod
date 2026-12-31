@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { Motion } from '../clock/motion'
-import type { RetainedIds } from '../wheel/colors'
+import type { RetainedIds } from '../color/colors'
 import type { Arc } from '../wheel/geometry'
 import type { Segment } from '../wheel/types'
 import { type EmitTarget, paintPresence, styleOf } from './css'

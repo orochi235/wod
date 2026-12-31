@@ -1,6 +1,6 @@
+import type { Outage } from '../wheel/types'
 import { curveAt, parseCurve } from './curve'
 import type { RotationTrack } from './rotation'
-import type { Outage } from './types'
 
 /**
  * Pop to chord in the show's sound: bar 115's downbeat plus the dead

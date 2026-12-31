@@ -1,8 +1,8 @@
 import { useCallback, useLayoutEffect, useMemo, useState } from 'react'
 import { type BlackoutCover, createBlackoutCover } from '../outage/blackout'
+import type { SpinOverride, UseSpinResult } from '../spin/useSpin'
 import type { Theme } from '../wheel/theme'
 import type { Segment } from '../wheel/types'
-import type { SpinOverride, UseSpinResult } from '../wheel/useSpin'
 import { recordShow } from './recordShow'
 
 export type UseScrubOptions = {

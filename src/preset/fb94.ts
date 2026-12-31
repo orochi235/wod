@@ -1,4 +1,4 @@
-import type { Rng } from '../wheel/selection'
+import type { Rng } from '../spin/selection'
 
 /**
  * The 700 fictional players of Fighting Baseball (Human Entertainment, SFC/SNES,

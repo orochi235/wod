@@ -586,11 +586,11 @@ git commit -m "refactor(tricks): resolve against a Composition, not a bare list"
 `useSpin` releases a pending segment swap the moment `isSpinning` goes false — which is one render after it sets `displaySegments` to the morphed landing. Today that only fires when the preset changes. Once a live feed exists, any join or leave during a spin makes it certain, and the punchline is wiped as it lands.
 
 **Files:**
-- Modify: `src/wheel/useSpin.ts:52-61`
-- Test: `src/wheel/useSpin.test.ts`
+- Modify: `src/spin/useSpin.ts:52-61`
+- Test: `src/spin/useSpin.test.ts`
 
 **This task changes existing behavior, and one existing test asserts the old one.**
-`src/wheel/useSpin.test.ts:320` — "applies a segment swap that arrived mid-spin
+`src/spin/useSpin.test.ts:320` — "applies a segment swap that arrived mid-spin
 once the wheel lands" — expects the swap to land the instant the animation
 finishes. After this task it lands at the *next spin* instead. That test is
 rewritten here, not deleted: the queueing it proves still matters, only the
@@ -603,7 +603,7 @@ turning rather than popping in while everyone is reading the result.
 
 - [ ] **Step 1: Rewrite the existing test and add its pair**
 
-In `src/wheel/useSpin.test.ts`, replace the test at line 320 with these two.
+In `src/spin/useSpin.test.ts`, replace the test at line 320 with these two.
 They use the file's existing `renderSpin` helper and `harness`, so nothing new
 is introduced:
 
@@ -660,12 +660,12 @@ is introduced:
 
 - [ ] **Step 2: Run the test to verify it fails**
 
-Run: `npx vitest run src/wheel/useSpin.test.ts`
+Run: `npx vitest run src/spin/useSpin.test.ts`
 Expected: FAIL on both — `result.current.landed` is undefined, and the swap has already been applied at landing.
 
 - [ ] **Step 3: Widen the resync gate**
 
-In `src/wheel/useSpin.ts`, add a ref beside the existing ones:
+In `src/spin/useSpin.ts`, add a ref beside the existing ones:
 
 ```ts
   // A spin owns the geometry until the next one starts. Releasing at the end of
@@ -728,7 +728,7 @@ and include it in the returned object.
 
 - [ ] **Step 4: Run the test to verify it passes**
 
-Run: `npx vitest run src/wheel/useSpin.test.ts`
+Run: `npx vitest run src/spin/useSpin.test.ts`
 Expected: PASS.
 
 Run: `npm test`
@@ -738,7 +738,7 @@ Expected: PASS.
 
 ```bash
 npm run check
-git add src/wheel/useSpin.ts src/wheel/useSpin.test.ts
+git add src/spin/useSpin.ts src/spin/useSpin.test.ts
 git commit -m "fix(wheel): hold the landing against a segment swap"
 ```
 
