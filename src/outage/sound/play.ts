@@ -30,6 +30,9 @@ function sample(
   return true
 }
 
+/** How loud the passage plays when it isn't muted. */
+export const OUTAGE_VOLUME = 0.6
+
 export type PlayOptions = {
   volume?: number
   /** Recorded drums to play the percussion on. Without it, every hit is synthesized. */
@@ -48,7 +51,7 @@ export type PlayOptions = {
 export function playOutage(
   ctx: BaseAudioContext,
   when: number,
-  { volume = 0.6, skip = new Set([CHIME.id]), kit = {} }: PlayOptions = {},
+  { volume = OUTAGE_VOLUME, skip = new Set([CHIME.id]), kit = {} }: PlayOptions = {},
 ): GainNode {
   const master = ctx.createGain()
   master.gain.value = volume

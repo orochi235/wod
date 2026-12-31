@@ -5,7 +5,7 @@ import { cueBlackout } from './blackout'
 import { type SparkCue, STALE_MS, sparkCues, takeDue } from './cues'
 import { type Kit, loadKit } from './kit'
 import { BLOW_MS } from './schedule'
-import { playOutage } from './sound/play'
+import { OUTAGE_VOLUME, playOutage } from './sound/play'
 
 export type FxOptions = {
   /** The element the sparks fly from: the wheel, or whatever holds it. */
@@ -111,7 +111,7 @@ export function createFx(): Fx {
           const lead = (run.startedAt + plan.popAtMs - performance.now()) / 1000
           voice = playOutage(sound, sound.currentTime + Math.max(0, lead), {
             kit: drums,
-            volume: muted ? 0 : 0.6,
+            volume: muted ? 0 : OUTAGE_VOLUME,
           })
           master = voice
         })
@@ -130,7 +130,8 @@ export function createFx(): Fx {
     setMuted(next) {
       muted = next
       if (overlay) overlay.muted = next
-      if (master && ctx) master.gain.setTargetAtTime(next ? 0 : 0.6, ctx.currentTime, 0.02)
+      if (master && ctx)
+        master.gain.setTargetAtTime(next ? 0 : OUTAGE_VOLUME, ctx.currentTime, 0.02)
     },
 
     dispose() {
