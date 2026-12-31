@@ -57,7 +57,8 @@ parts; lifting that cap later is a UI change and not a data migration.
 
 A band that runs to the hub tapers itself into unreadability — the chord goes to zero, so
 the last letters hit the size floor. Type belongs in the outer half; the WoF theme's own
-parts should stop around 0.45.
+parts should stop around 0.45. A part banded inside the hub's radius is painted over by the
+hub, which is not a bug.
 
 A wedge with nothing configured draws two parts — given name on an arc inside the rim,
 surname in capitals down the wedge. A full name in one run is bad at the size a roster
@@ -353,6 +354,18 @@ as a plain label; the baked subset and the parser agree on advances.
 jsdom paints nothing, so the look itself is only ever verified in a browser — the same
 rule the theme work landed under.
 
+**A test that measures the drawing with the layout's own assumption proves nothing.** The
+solve reserved 0.72 em across the wedge for a quarter-turned glyph and the face painted up
+to 0.99, so filled runs crossed their wedge's edges. Written with `GLYPH_EXTENT` on both
+sides, the test that was meant to catch it reported no overflow at all. Before trusting a
+geometry test, break the thing it checks and watch it fail — `outline.test.ts` was written
+that way, one mutation per assertion.
+
+**The test fixture's widths are deliberate and easy to trip over.** `WIDTHS` in
+`typeset.test.ts` gives real advances only to `I` (0.28), `W` (0.95) and `M` (0.9);
+everything else is a flat `0.5`. A test about per-glyph advance that does not use those
+letters silently measures uniform widths and proves nothing.
+
 ## Suggested order
 
 Two plans, not one. Composition with glyph mode is a complete feature on its own: parts,
@@ -376,3 +389,7 @@ or two.
 and side by side the joins are no better: the tracking already parts the letters, and what
 outline mode fixes is the taper, not the seam. A script is still worth setting — it is
 just not the argument for the shape.
+
+**`placeAlongRadius` and `placeAlongArc` keep their small duplication.** The solves differ
+enough — multi-pass fan versus single-shot size — that sharing would add indirection
+without removing complexity. No fourth orientation is planned.

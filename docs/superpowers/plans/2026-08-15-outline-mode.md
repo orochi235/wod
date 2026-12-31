@@ -15,8 +15,8 @@ continuous warp into one `<path>`. The parse is async and lives above the pure l
 in outline mode draws in glyph mode until its face arrives.
 
 **Status:** executed on `feat/wheel-themes`. What landed, and where it deviated, is in
-`2026-08-15-composed-slices-handoff.md` — read that first; this file is the plan it was
-built from.
+`docs/superpowers/specs/2026-08-15-composed-slices-design.md` — read that first; this file
+is the plan it was built from.
 
 **Tech Stack:** TypeScript, React 19, Vite, vitest, opentype.js (lazy, browser and build
 script), Google Fonts as the download source (fetched once by a script; nothing is fetched at
@@ -249,7 +249,7 @@ what keeps that maintainable.
 ### Task 11: Look at it, then write it down
 
 **Files:** Modify `docs/superpowers/specs/2026-08-15-composed-slices-design.md`,
-`docs/superpowers/plans/2026-08-15-composed-slices-handoff.md`, `public/fonts/README.md`.
+`public/fonts/README.md`.
 
 - [ ] **Step 1: Build and run** — `npm run build`, `npm run dev`, and look at a wheel in a
   browser: a roster in glyph mode, the same roster with the parts switched to outline, a
