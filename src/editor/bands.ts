@@ -36,7 +36,8 @@ export type Band = {
   slice: SliceInstance | null
 }
 
-const clamp = (n: number, low: number, high: number): number => Math.min(high, Math.max(low, n))
+export const clamp = (n: number, low: number, high: number): number =>
+  Math.min(high, Math.max(low, n))
 
 /** The stop nearest a position in axis units, measured along the axis itself. */
 export const snapDegrees = (axis: number, stops: readonly number[] = STOPS): number => {

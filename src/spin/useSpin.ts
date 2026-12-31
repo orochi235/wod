@@ -4,6 +4,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { composeSegments, sameFrame } from '../clock/compose'
 import { cueMorphs } from '../clock/morphVoices'
 import type { Motion } from '../clock/motion'
+import { prefersReducedMotion } from '../clock/reducedMotion'
+import { wrapDeg } from '../wheel/geometry'
 import type { PegMode } from '../wheel/pegs'
 import type { Morph, Segment, SpinConfig } from '../wheel/types'
 import { angleVoice } from './anglePatch'
@@ -271,7 +273,7 @@ export function useSpin(segments: Segment[], config: SpinConfig, motion: Motion)
       const spinConfig = override.config ?? config
       const strategy = override.strategy ?? weightedRandom
 
-      const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
+      const reduceMotion = prefersReducedMotion()
       const durationMs = reduceMotion ? REDUCED_MOTION_MS : spinConfig.durationMs
       // Reduced motion gets the plain spin: a blackout and a stall are exactly
       // the motion it asks to be spared.
@@ -345,10 +347,7 @@ export function useSpin(segments: Segment[], config: SpinConfig, motion: Motion)
         .then(() => {
           if (!mountedRef.current || turningRef.current !== turning) return
           stopMorphs()
-          // JavaScript's % keeps the sign of the dividend, so a counter-clockwise
-          // spin would otherwise store a negative resting angle and the next spin
-          // would start from a nonsense origin.
-          rotationRef.current = ((track.to % 360) + 360) % 360
+          rotationRef.current = wrapDeg(track.to)
           spinningRef.current = false
           setDisplaySegments(landedFrame)
           setIsSpinning(false)

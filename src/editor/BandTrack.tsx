@@ -11,6 +11,7 @@ import {
   AXIS_MIN_DEG,
   type Band,
   bandsOf,
+  clamp,
   floorsOf,
   fromAxis,
   snapDegrees,
@@ -32,8 +33,6 @@ export type BandTrackProps = {
 
 /** Carries its floor's stored width, which is what an untouched stop writes back. */
 type Stop = Thumb & { source: number; degrees: number }
-
-const clamp = (n: number, low: number, high: number): number => Math.min(high, Math.max(low, n))
 
 /** Geometry, not styling: the band's own share of the track. */
 const span = (from: number, to: number): CSSProperties =>

@@ -1,3 +1,4 @@
+import { wrapDeg } from '../wheel/geometry'
 import type { Curve, Direction, Settle } from '../wheel/types'
 import { cssCurve, DEFAULT_SETTLE_CURVE, initialSlope, isSettleCurve, LINEAR } from './curve'
 import { frameAngle } from './trackAngle'
@@ -72,7 +73,7 @@ export function rotationTrack(
   spec: RotationSpec,
   durationMs: number = spec.durationMs,
 ): RotationTrack {
-  const forward = (((restingDeg - from) % 360) + 360) % 360
+  const forward = wrapDeg(restingDeg - from)
   // The % 360 matters: without it a `forward` of exactly zero becomes a
   // spurious extra revolution.
   const backward = (360 - forward) % 360

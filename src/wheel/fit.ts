@@ -2,11 +2,10 @@ import { DEFAULT_SETTLE_CURVE, initialSlope, isSettleCurve } from '../spin/curve
 import { type RotationTrack, rotationTrack } from '../spin/rotation'
 import { angleOf, easingCurve, framesOf, type TrackFrame } from '../spin/trackAngle'
 import { createGrid, onsetsOf, type PegSchedule } from './conductor'
+import { wrapDeg } from './geometry'
 import type { Curve, SpinConfig } from './types'
 
 const isLinear = ([x1, y1, x2, y2]: Curve) => x1 === y1 && x2 === y2
-
-const wrap = (deg: number) => ((deg % 360) + 360) % 360
 
 /**
  * Seconds into the track at which each peg passes the hinge, in order. A peg at
@@ -21,11 +20,11 @@ export function pegTimes(track: RotationTrack, pegs: number[]): number[] {
   const forward = to >= from
   const angles: number[] = []
   for (const turn of pegs) {
-    const hinge = wrap(-turn * 360)
+    const hinge = wrapDeg(-turn * 360)
     if (forward) {
-      for (let a = from + (wrap(hinge - from) || 360); a <= to; a += 360) angles.push(a)
+      for (let a = from + (wrapDeg(hinge - from) || 360); a <= to; a += 360) angles.push(a)
     } else {
-      for (let a = from - (wrap(from - hinge) || 360); a >= to; a -= 360) angles.push(a)
+      for (let a = from - (wrapDeg(from - hinge) || 360); a >= to; a -= 360) angles.push(a)
     }
   }
   angles.sort((x, y) => (forward ? x - y : y - x))

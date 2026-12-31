@@ -1,4 +1,4 @@
-import { arcs, restingRotationDeg } from '../wheel/geometry'
+import { arcs, restingRotationDeg, wrapTurn } from '../wheel/geometry'
 import { type PegMode, pegAngles } from '../wheel/pegs'
 import type { Segment, SpinConfig } from '../wheel/types'
 import { landingSegments } from './morph'
@@ -64,8 +64,6 @@ export function planSpin(
 
 /** How far off a peg the arm holds the wheel, in turns. */
 export const CATCH_REACH = 0.004
-
-const wrapTurn = (turn: number): number => ((turn % 1) + 1) % 1
 
 /** Shortest signed distance from `to` to `from`, in [-0.5, 0.5). */
 function apart(from: number, to: number): number {
