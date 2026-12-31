@@ -108,7 +108,7 @@ export type MeetFeedConfig = FeedConfigBase & {
 export type FeedConfig = SimulatedFeedConfig | MeetFeedConfig
 ```
 
-`readFeeds` in `preset/storage.ts` drops any feed that is not `kind:
+`readFeeds` in `preset/read/feeds.ts` drops any feed that is not `kind:
 'simulated'` and says it does so because the union has one member. It becomes a
 dispatch on `kind`, still dropping unknown kinds. `intervalMs` is floored at
 `MIN_POLL_INTERVAL_MS` of 2000 wherever a clock is started, following

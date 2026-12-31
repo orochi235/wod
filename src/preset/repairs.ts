@@ -1,5 +1,5 @@
 import { parseCurve } from '../spin/curve'
-import { isRecord } from './storage'
+import { isRecord } from './read/fields'
 import type { Preset } from './types'
 
 /** One thing in a file that its preset doesn't hold as written. */

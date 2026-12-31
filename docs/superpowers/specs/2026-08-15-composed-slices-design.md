@@ -322,7 +322,7 @@ how one wedge says BANKRUPT in Rye on a wheel set in Anton.
 | `src/slice/SliceElements.tsx` | Renders `glyphRun`. No filters inside a wedge — the group is rewritten every frame. |
 | `src/wheel/theme.ts` | `Theme` gains `font?: FontId` — the look's default face. |
 | `src/editor/RecipeForm.tsx` | A repeating parts field, three slots. |
-| `src/preset/storage.ts` | `readSlice` validates parts. |
+| `src/preset/read/wedges.ts` | `readSlice` validates parts. |
 
 ## Storage
 

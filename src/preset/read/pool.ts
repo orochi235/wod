@@ -1,10 +1,7 @@
-import type { Segment } from '../wheel/types'
-import { readSegments } from './storage'
-import type { Affinity, Pool } from './types'
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
+import type { Segment } from '../../wheel/types'
+import type { Affinity, Pool } from '../types'
+import { isRecord } from './fields'
+import { readSegments } from './wedges'
 
 /**
  * A pool with no candidates is no pool. A candidate sharing an id with a static

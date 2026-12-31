@@ -230,7 +230,7 @@ it returned. It exists so the operator learns that `Todd Bonzalez` renders as
 | `src/spin/useSpin.ts` | Counter-animates level groups from the rotation track |
 | `src/wheel/types.ts` | `Segment` gains optional `slice` |
 | `src/preset/types.ts` | `Preset` gains optional `slice` |
-| `src/preset/storage.ts` | Validates it, drops it when malformed |
+| `src/preset/read/wedges.ts` | Validates it, drops it when malformed |
 | `src/compose/compose.ts` | The precedence chain above |
 | `src/editor/SlicePanel.tsx` | **New.** Picker plus generated form |
 | `src/editor/FitReport.tsx` | **New.** Resolved rung per wedge |

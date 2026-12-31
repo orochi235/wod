@@ -43,7 +43,7 @@ function readMessage(value: unknown): (FeedMessage & { from: string }) | null {
   const raw = value as Record<string, unknown>
   if (typeof raw.from !== 'string') return null
   if (typeof raw.feedId !== 'string' || !Array.isArray(raw.items)) return null
-  // Same guard as readFeeds (storage.ts), and not because today's consumer
+  // Same guard as readFeeds (preset/read), and not because today's consumer
   // would break without it: App keys its live-items record with a computed key
   // in an object literal, which defines an own property, so a '__proto__' feed
   // id would land there as an ordinary entry. It is bracket assignment

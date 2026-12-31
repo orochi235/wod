@@ -14,7 +14,7 @@ import { forced, weightedRandom } from './selection'
  * Not a cycle guard — branches embed their replacements inline, so the walk is a
  * strict descent and a cycle cannot be authored. This exists for corrupted or
  * hand-edited JSON arriving through import, matching the defensive posture in
- * `storage.ts` and `getRecipe`.
+ * `preset/read` and `getRecipe`.
  */
 export const MAX_DEPTH = 32
 

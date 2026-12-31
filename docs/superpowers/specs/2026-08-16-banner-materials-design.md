@@ -57,7 +57,7 @@ The roster wheel names no look and rolls the whole set, as it does now.
 
 ## Persistence
 
-`readSegments` in `src/preset/storage.ts` reads `look` as a non-empty string and
+`readSegments` in `src/preset/read/wedges.ts` reads `look` as a non-empty string and
 drops anything else. No version bump: a preset written before this loads with no
 look on any segment, which is the existing behavior.
 
