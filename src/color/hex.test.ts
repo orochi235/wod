@@ -22,6 +22,13 @@ describe('hexNumber and hexString', () => {
     expect(hexString(0x0000ff)).toBe('#0000ff')
   })
 
+  it('reads a color as the number a 3d material takes', () => {
+    expect(hexNumber('#e8442a')).toBe(0xe8442a)
+    expect(hexNumber('#000000')).toBe(0x000000)
+    expect(hexNumber('#ffffff')).toBe(0xffffff)
+    expect(hexNumber('#f0a')).toBe(0xff00aa)
+  })
+
   it('has no number for a color it cannot read', () => {
     expect(hexNumber('red')).toBeUndefined()
     expect(hexNumber(undefined)).toBeUndefined()

@@ -3,7 +3,7 @@ import { Banner } from './banner/Banner'
 import { type CreateBanner, useBanner } from './banner/useBanner'
 import { useMotionRoot } from './clock/motion'
 import type { ChooseColor } from './color/colors'
-import { hexNumber } from './color/ink'
+import { hexNumber } from './color/hex'
 import { composeBase } from './compose/compose'
 import { requestFeeds, subscribeFeed } from './feed/bus'
 import type { FeedItem } from './feed/types'
@@ -157,7 +157,7 @@ export function App({ chooseColor, createBanner, createFx, sample }: AppProps = 
   // whichever metal is chosen rather than replacing it.
   const banner = useBanner(landing, {
     fontUrl: resolveFont(undefined, theme.font).file,
-    tint: theme.tint === 'wedge' ? (hexNumber(landing?.winner.color) ?? undefined) : undefined,
+    tint: theme.tint === 'wedge' ? hexNumber(landing?.winner.color) : undefined,
     look: landing?.winner.look,
     corpus,
     create: createBanner,

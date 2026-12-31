@@ -1,3 +1,4 @@
+import { isHex } from '../color/hex'
 import type { ContentTransform, Frame, Orientation, PartContent, SlicePart } from './types'
 
 /** How many parts the editor offers. The data itself is uncapped. */
@@ -76,10 +77,8 @@ function readFrame(value: unknown): Frame | undefined {
   return value === 'level' || value === 'wheel' ? value : undefined
 }
 
-const HEX = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i
-
 function readColor(value: unknown): string | undefined {
-  return typeof value === 'string' && HEX.test(value) ? value : undefined
+  return typeof value === 'string' && isHex(value) ? value : undefined
 }
 
 /**

@@ -1,7 +1,12 @@
+const HEX = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i
+
+/** Whether this is `#rgb` or `#rrggbb` and nothing around it. */
+export const isHex = (color: string): boolean => HEX.test(color)
+
 export function parseHex(color: string): [number, number, number] | null {
-  const match = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(color.trim())
-  if (!match) return null
-  let hex = match[1]
+  const text = color.trim()
+  if (!isHex(text)) return null
+  let hex = text.slice(1)
   if (hex.length === 3) {
     hex = hex
       .split('')
