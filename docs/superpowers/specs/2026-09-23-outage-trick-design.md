@@ -50,7 +50,7 @@ chord to `DARK_MS`). Each sound has an id — F falls, C drum notes, X clanks, R
 rises, D drone, H hum, K chord, M an alternative startup chime that is off by
 default — which `playOutage(ctx, when, { skip, kit })` honors.
 
-**Sound** (`sound.ts`) is Web Audio. Percussion plays on recorded one-shots
+**Sound** (`outage/sound/`) is Web Audio. Percussion plays on recorded one-shots
 from the CC0 Virtuosity Drums kit (`public/outage/`, credited in `CREDITS.md`),
 loaded by `loadKit`, with synthesized layers on top; a hit whose sample fails to
 load falls back to its synth voice.
