@@ -1,7 +1,7 @@
 import { act, renderHook } from '@testing-library/react'
 import { type FireHandle, type FireOptions, LIGHTING_NAMES, LOOK_NAMES, type TextRun } from 'klieg'
 import { describe, expect, it } from 'vitest'
-import type { Landing } from '../wheel/useSpin'
+import type { Landing } from '../spin/useSpin'
 import { type CreateBanner, useBanner } from './useBanner'
 
 const spelled = (text: string | TextRun[]): string =>

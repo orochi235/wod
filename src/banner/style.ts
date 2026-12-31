@@ -18,7 +18,7 @@ import {
   track,
   wantsBloom,
 } from 'klieg'
-import type { Rng } from '../wheel/selection'
+import type { Rng } from '../spin/selection'
 
 /**
  * The library's three modes plus `raked`, which its composable slots made

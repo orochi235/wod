@@ -1,8 +1,20 @@
+import { parseHex } from '../../color/hex'
 import type { WedgeIndex } from '../../compose/types'
-import { parseHex } from '../../wheel/hex'
+import { EASING_OPTIONS } from '../../keyframes/easing'
 import type { Morph, MorphKeyframe, Segment } from '../../wheel/types'
 import { readEasing, readOptionalString, readString, readUnit } from '../params'
 import type { Recipe, RecipeContext, TrickParams, Write } from '../types'
+
+const DEFAULTS = {
+  wedgeMode: 'new',
+  wedgeLabel: 'free beer',
+  wedgeColor: '#ffd166',
+  wedgeSegmentId: '',
+  holdUntil: 0.6,
+  endShare: 1,
+  endColor: '',
+  easing: 'easeIn' as const,
+}
 
 /** Deterministic so `provides` and `resolve` agree on the wedge's identity. */
 export function wedgeIdFor(trickId: string): string {
@@ -10,11 +22,13 @@ export function wedgeIdFor(trickId: string): string {
 }
 
 function isNewMode(params: TrickParams): boolean {
-  return readString(params, 'wedgeMode', 'new') === 'new'
+  return readString(params, 'wedgeMode', DEFAULTS.wedgeMode) === 'new'
 }
 
 function wedgeId(params: TrickParams, trickId: string): string {
-  return isNewMode(params) ? wedgeIdFor(trickId) : readString(params, 'wedgeSegmentId', '')
+  return isNewMode(params)
+    ? wedgeIdFor(trickId)
+    : readString(params, 'wedgeSegmentId', DEFAULTS.wedgeSegmentId)
 }
 
 /**
@@ -37,16 +51,7 @@ export const takeover: Recipe = {
   name: 'One wedge swallows the wheel',
   description:
     'A wedge sits still, then grows to take the chosen share of the circle. At a full share every other wedge shrinks to nothing, which makes the winner certain.',
-  defaults: {
-    wedgeMode: 'new',
-    wedgeLabel: 'free beer',
-    wedgeColor: '#ffd166',
-    wedgeSegmentId: '',
-    holdUntil: 0.6,
-    endShare: 1,
-    endColor: '',
-    easing: 'easeIn',
-  },
+  defaults: DEFAULTS,
   fields: [
     {
       key: 'wedgeMode',
@@ -67,12 +72,7 @@ export const takeover: Recipe = {
       key: 'easing',
       label: 'Easing',
       kind: 'select',
-      options: [
-        { value: 'linear', label: 'Linear' },
-        { value: 'easeIn', label: 'Ease in' },
-        { value: 'easeOut', label: 'Ease out' },
-        { value: 'easeInOut', label: 'Ease in-out' },
-      ],
+      options: EASING_OPTIONS,
     },
   ],
 
@@ -81,9 +81,9 @@ export const takeover: Recipe = {
     return [
       {
         id: wedgeIdFor(trickId),
-        label: readString(params, 'wedgeLabel', 'free beer'),
+        label: readString(params, 'wedgeLabel', DEFAULTS.wedgeLabel),
         weight: 0,
-        color: readString(params, 'wedgeColor', '#ffd166'),
+        color: readString(params, 'wedgeColor', DEFAULTS.wedgeColor),
       },
     ]
   },
@@ -93,10 +93,10 @@ export const takeover: Recipe = {
     const wedge = ctx.segments.find((segment) => segment.id === id)
     if (!wedge) return []
 
-    const holdUntil = readUnit(params, 'holdUntil', 0.6)
-    const endShare = readUnit(params, 'endShare', 1)
+    const holdUntil = readUnit(params, 'holdUntil', DEFAULTS.holdUntil)
+    const endShare = readUnit(params, 'endShare', DEFAULTS.endShare)
     const endColor = readOptionalString(params, 'endColor')
-    const easing = readEasing(params, 'easing', 'easeIn')
+    const easing = readEasing(params, 'easing', DEFAULTS.easing)
 
     const others = ctx.segments.filter((segment) => segment.id !== id)
     const othersTotal = others.reduce((sum, segment) => sum + segment.weight, 0)
@@ -149,7 +149,7 @@ export const takeover: Recipe = {
     if (readOptionalString(params, 'endColor')) {
       writes.push({ segmentId: id, property: 'color' })
     }
-    if (takesWholeCircle(readUnit(params, 'endShare', 1), othersTotal)) {
+    if (takesWholeCircle(readUnit(params, 'endShare', DEFAULTS.endShare), othersTotal)) {
       for (const segment of others) {
         writes.push({ segmentId: segment.id, property: 'weight' })
       }
@@ -165,7 +165,7 @@ export const takeover: Recipe = {
     }
 
     if (isNewMode(params)) return null
-    const id = readString(params, 'wedgeSegmentId', '')
+    const id = readString(params, 'wedgeSegmentId', DEFAULTS.wedgeSegmentId)
     if (id === '') return 'no wedge chosen'
     return wedges.has(id) ? null : `unknown wedge: ${id}`
   },

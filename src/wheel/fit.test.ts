@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
+import { rotationTrack } from '../spin/rotation'
+import { angleAt, angleOf } from '../spin/trackAngle'
 import { createScheduledConductor } from './conductor'
-import { advanceAt, angleAt, angleOf, fitSpin, pegTimes, scheduleFor } from './fit'
+import { advanceAt, fitSpin, pegTimes, scheduleFor } from './fit'
 import { pegCrossings } from './flapper'
-import { rotationTrack } from './rotation'
 import type { SpinConfig } from './types'
 
 const config: SpinConfig = {
@@ -13,23 +14,6 @@ const config: SpinConfig = {
   morphs: [],
 }
 const pegs = Array.from({ length: 12 }, (_, i) => i / 12)
-
-describe('angleAt', () => {
-  it('runs from the first keyframe to the last', () => {
-    const track = rotationTrack(30, 200, config)
-    expect(angleAt(track, 0)).toBeCloseTo(30)
-    expect(angleAt(track, config.durationMs)).toBeCloseTo(track.to)
-  })
-
-  it('reads a settled track through its own keyframe curves', () => {
-    const track = rotationTrack(0, 90, {
-      ...config,
-      settle: { ms: 1500, curve: [0.33, 1, 0.68, 1] },
-    })
-    expect(angleAt(track, config.durationMs)).toBeCloseTo(track.to)
-    expect(angleAt(track, 3000)).toBeLessThan(angleAt(track, 4000))
-  })
-})
 
 describe('pegTimes', () => {
   it('finds as many crossings as the flapper counts, in order', () => {

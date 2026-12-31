@@ -27,7 +27,7 @@ outage in trick order runs; others are ignored.
 
 ## The prologue
 
-`withOutage` (`src/wheel/outage.ts`) puts a prologue in front of the authored
+`withOutage` (`src/spin/outage.ts`) puts a prologue in front of the authored
 rotation track: the wheel turns at the track's launch speed through the sparks
 and the pop, coasts down to a twentieth of it as the lights dim (`SLOW_MS`), is
 still coasting when they return at `DARK_MS` (pop to chord), and after
@@ -50,7 +50,7 @@ chord to `DARK_MS`). Each sound has an id — F falls, C drum notes, X clanks, R
 rises, D drone, H hum, K chord, M an alternative startup chime that is off by
 default — which `playOutage(ctx, when, { skip, kit })` honors.
 
-**Sound** (`sound.ts`) is Web Audio. Percussion plays on recorded one-shots
+**Sound** (`outage/sound/`) is Web Audio. Percussion plays on recorded one-shots
 from the CC0 Virtuosity Drums kit (`public/outage/`, credited in `CREDITS.md`),
 loaded by `loadKit`, with synthesized layers on top; a hit whose sample fails to
 load falls back to its synth voice.

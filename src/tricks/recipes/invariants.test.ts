@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { segmentsAt } from '../../clock/compose'
 import { wedgeIndexOf } from '../../compose/compose'
-import { landingSegments } from '../../wheel/morph'
+import { landingSegments } from '../../spin/morph'
 import type { Segment } from '../../wheel/types'
 import { RECIPE_LIST } from '../registry'
 import type { Recipe, RecipeContext, RecipeId, TrickParams } from '../types'

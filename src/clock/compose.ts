@@ -1,5 +1,5 @@
 import { mix, type Projection } from '@msb235/blits'
-import { hexString } from '../wheel/hex'
+import { hexString } from '../color/hex'
 import type { Morph, Segment } from '../wheel/types'
 import { cueMorphs } from './morphVoices'
 import { type WedgePose, wedgeKit } from './motion'

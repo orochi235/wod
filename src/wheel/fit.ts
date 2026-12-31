@@ -1,61 +1,11 @@
+import { DEFAULT_SETTLE_CURVE, initialSlope, isSettleCurve } from '../spin/curve'
+import { type RotationTrack, rotationTrack } from '../spin/rotation'
+import { angleOf, easingCurve, framesOf, type TrackFrame } from '../spin/trackAngle'
 import { createGrid, onsetsOf, type PegSchedule } from './conductor'
-import { curveAt, DEFAULT_SETTLE_CURVE, initialSlope, isSettleCurve } from './curve'
-import { type RotationTrack, rotationTrack } from './rotation'
+import { wrapDeg } from './geometry'
 import type { Curve, SpinConfig } from './types'
 
-const NAMED: Record<string, Curve> = {
-  linear: [0, 0, 1, 1],
-  ease: [0.25, 0.1, 0.25, 1],
-  'ease-in': [0.42, 0, 1, 1],
-  'ease-out': [0, 0, 0.58, 1],
-  'ease-in-out': [0.42, 0, 0.58, 1],
-}
-
-function parseEasing(value: unknown): Curve {
-  const text = String(value ?? 'linear').trim()
-  const bezier = /^cubic-bezier\(([^)]+)\)$/.exec(text)
-  if (bezier) {
-    const parts = bezier[1].split(',').map(Number)
-    if (parts.length === 4 && parts.every(Number.isFinite)) return parts as Curve
-  }
-  return NAMED[text] ?? NAMED.linear
-}
-
-const ANGLE = /rotate\((-?[\d.e+-]+)deg\)/
-
-type Frame = { offset: number; angle: number; easing: Curve }
-
-function framesOf(track: RotationTrack): Frame[] {
-  return track.keyframes.map((frame, i, all) => ({
-    offset: typeof frame.offset === 'number' ? frame.offset : i / Math.max(1, all.length - 1),
-    angle: Number(ANGLE.exec(String(frame.transform ?? ''))?.[1] ?? 0),
-    easing: parseEasing(frame.easing),
-  }))
-}
-
 const isLinear = ([x1, y1, x2, y2]: Curve) => x1 === y1 && x2 === y2
-
-/** The wheel's angle over a track, read the way the Web Animations API plays it: `ms` in, degrees out. */
-export function angleOf(track: RotationTrack): (ms: number) => number {
-  const frames = framesOf(track)
-  const timeline = parseEasing(track.easing)
-  return (ms) => {
-    const progress = curveAt(timeline, Math.min(Math.max(ms / track.durationMs, 0), 1))
-    let i = 0
-    while (i < frames.length - 2 && frames[i + 1].offset <= progress) i++
-    const a = frames[i]
-    const b = frames[i + 1] ?? a
-    const span = b.offset - a.offset
-    const local = span > 0 ? curveAt(a.easing, (progress - a.offset) / span) : 1
-    return a.angle + (b.angle - a.angle) * local
-  }
-}
-
-export function angleAt(track: RotationTrack, ms: number): number {
-  return angleOf(track)(ms)
-}
-
-const wrap = (deg: number) => ((deg % 360) + 360) % 360
 
 /**
  * Seconds into the track at which each peg passes the hinge, in order. A peg at
@@ -70,11 +20,11 @@ export function pegTimes(track: RotationTrack, pegs: number[]): number[] {
   const forward = to >= from
   const angles: number[] = []
   for (const turn of pegs) {
-    const hinge = wrap(-turn * 360)
+    const hinge = wrapDeg(-turn * 360)
     if (forward) {
-      for (let a = from + (wrap(hinge - from) || 360); a <= to; a += 360) angles.push(a)
+      for (let a = from + (wrapDeg(hinge - from) || 360); a <= to; a += 360) angles.push(a)
     } else {
-      for (let a = from - (wrap(from - hinge) || 360); a >= to; a -= 360) angles.push(a)
+      for (let a = from - (wrapDeg(from - hinge) || 360); a >= to; a -= 360) angles.push(a)
     }
   }
   angles.sort((x, y) => (forward ? x - y : y - x))
@@ -82,7 +32,7 @@ export function pegTimes(track: RotationTrack, pegs: number[]): number[] {
   // On a linear timeline, a peg on a linear interval is one division away; only
   // a curved interval (the settle) needs searching, and only across itself.
   const frames = framesOf(track)
-  const direct = isLinear(parseEasing(track.easing))
+  const direct = isLinear(easingCurve(track.easing))
   const D = track.durationMs
   const search = (target: number, lo: number, hi: number) => {
     for (let i = 0; i < 30; i++) {
@@ -96,7 +46,7 @@ export function pegTimes(track: RotationTrack, pegs: number[]): number[] {
   let interval = 0
   return angles.map((target) => {
     if (!direct) return search(target, 0, D) / 1000
-    const past = (f: Frame) => (forward ? f.angle < target : f.angle > target)
+    const past = (f: TrackFrame) => (forward ? f.angle < target : f.angle > target)
     while (interval < frames.length - 2 && past(frames[interval + 1])) interval++
     const a = frames[interval]
     const b = frames[interval + 1] ?? a

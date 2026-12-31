@@ -2,12 +2,12 @@ import type { Morph } from '../../wheel/types'
 import { readString, readUnit } from '../params'
 import type { Recipe, RecipeContext, TrickParams, Write } from '../types'
 
-const DEFAULT_AT = 0.95
+const DEFAULTS = { otherWedgeId: '', at: 0.95 }
 
 /** The pair this trick acts on, or null when there is nothing to trade. */
 function pair(params: TrickParams, ctx: RecipeContext) {
   if (ctx.winnerId === null) return null
-  const otherId = readString(params, 'otherWedgeId', '')
+  const otherId = readString(params, 'otherWedgeId', DEFAULTS.otherWedgeId)
   // Trading a wedge with itself is a no-op that would otherwise produce two
   // contradictory morphs on one id.
   if (otherId === '' || otherId === ctx.winnerId) return null
@@ -25,7 +25,7 @@ export const swap: Recipe = {
   name: 'Two wedges trade identities',
   description:
     'The winner and one other wedge exchange names, colors, and reveals just before the wheel lands.',
-  defaults: { otherWedgeId: '', at: DEFAULT_AT },
+  defaults: DEFAULTS,
   fields: [
     { key: 'otherWedgeId', label: 'Trades with', kind: 'segment' },
     { key: 'at', label: 'Fires at', kind: 'slider', min: 0, max: 1, step: 0.01 },
@@ -36,7 +36,7 @@ export const swap: Recipe = {
   resolve(params, ctx): Morph[] {
     const trade = pair(params, ctx)
     if (!trade) return []
-    const at = readUnit(params, 'at', DEFAULT_AT)
+    const at = readUnit(params, 'at', DEFAULTS.at)
     const { winner, other, winnerColor, otherColor } = trade
     // Two keyframes on one offset per wedge: the first holds the wedge as
     // itself, the second is what it becomes. Two stops at one offset snap rather
@@ -62,7 +62,7 @@ export const swap: Recipe = {
   },
 
   writes(params, ctx): Write[] {
-    const otherId = readString(params, 'otherWedgeId', '')
+    const otherId = readString(params, 'otherWedgeId', DEFAULTS.otherWedgeId)
     if (otherId === '') return []
     const claims: Write[] = [
       { segmentId: otherId, property: 'label' },
@@ -80,7 +80,7 @@ export const swap: Recipe = {
   },
 
   validate(params, wedges) {
-    const id = readString(params, 'otherWedgeId', '')
+    const id = readString(params, 'otherWedgeId', DEFAULTS.otherWedgeId)
     if (id === '') return 'no wedge chosen'
     return wedges.has(id) ? null : `unknown wedge: ${id}`
   },

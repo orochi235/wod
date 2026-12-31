@@ -166,7 +166,7 @@ pick — an empty wheel, or every arc collapsed — which is the same condition
 
 ### The roll is frozen
 
-`weightedRandom` calls `rng()` exactly once (`src/wheel/selection.ts:18`), and
+`weightedRandom` calls `rng()` exactly once (`src/spin/selection.ts:18`), and
 `forced()` does the same through its fallback. Re-rolling on each pass would move
 the winner for reasons unrelated to the operator's modifiers: a node could fire on
 a draw that no longer exists, and the same preset would resolve differently every

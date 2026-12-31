@@ -4,6 +4,7 @@ import {
   readEasing,
   readNumber,
   readOptionalString,
+  readSlider,
   readString,
   readStringArray,
   readUnit,
@@ -109,5 +110,19 @@ describe('readUnit', () => {
 
   it('falls back on a non-finite value', () => {
     expect(readUnit({ t: Number.NaN }, 't', 0.25)).toBe(0.25)
+  })
+})
+
+describe('readSlider', () => {
+  const field = { key: 's', min: 3, max: 30 }
+
+  it('holds a stored value to the slider it came from', () => {
+    expect(readSlider({ s: 12 }, field, 10)).toBe(12)
+    expect(readSlider({ s: 900 }, field, 10)).toBe(30)
+    expect(readSlider({ s: 0 }, field, 10)).toBe(3)
+  })
+
+  it('falls back when there is nothing to read', () => {
+    expect(readSlider({ s: 'lots' }, field, 10)).toBe(10)
   })
 })

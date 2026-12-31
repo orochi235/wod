@@ -396,7 +396,7 @@ Register it in `src/tricks/registry.ts`: import `swap`, add it to `RECIPES`, and
 Run: `npx vitest run src/tricks/recipes/swap.test.ts`
 Expected: PASS.
 
-If `trades the palette color of a wedge that has none of its own` fails with an undefined color, check `withImplicitBase` in `src/wheel/morph.ts` — it only prepends a base keyframe when the base is defined, which is the trap `effectiveColor` exists to avoid.
+If `trades the palette color of a wedge that has none of its own` fails with an undefined color, check `withImplicitBase` in `src/spin/morph.ts` — it only prepends a base keyframe when the base is defined, which is the trap `effectiveColor` exists to avoid.
 
 - [ ] **Step 5: Run the suite**
 
@@ -422,7 +422,7 @@ The guard on the whole design. It has to fail loudly and name the rule, because 
 
 **Files:**
 - Modify: `src/tricks/recipes/invariants.test.ts`
-- Modify: `src/wheel/morph.test.ts`
+- Modify: `src/spin/morph.test.ts`
 
 - [ ] **Step 1: Write the failing tests**
 
@@ -454,7 +454,7 @@ Read `src/tricks/recipes/invariants.test.ts` first and follow its existing shape
 
 The `defaults` of a recipe may not name a real wedge, which would make every recipe's output empty and the test vacuous. Guard against that: after writing it, temporarily give `swap` a params object naming a real wedge and confirm the loop actually reaches the assertion for `swap`. If the registry's defaults make the comparison trivially equal for every recipe, parameterize the loop with per-recipe params that do exercise each recipe, and say so in your report.
 
-Then in `src/wheel/morph.test.ts`, pin the sort stability the swap depends on:
+Then in `src/spin/morph.test.ts`, pin the sort stability the swap depends on:
 
 ```ts
   it('keeps two keyframes on one offset in authored order', () => {
@@ -479,7 +479,7 @@ Adapt `SEGMENTS` and the imports to whatever that file already has — do not ad
 
 - [ ] **Step 2: Run the tests**
 
-Run: `npx vitest run src/tricks/recipes/invariants.test.ts src/wheel/morph.test.ts`
+Run: `npx vitest run src/tricks/recipes/invariants.test.ts src/spin/morph.test.ts`
 Expected: PASS — both describe behavior that already holds. These are regression guards, not a red-green cycle, which is exactly why Step 1 asks you to prove the invariant loop is not vacuous.
 
 - [ ] **Step 3: Prove the invariant would catch a violation**
@@ -612,12 +612,12 @@ git commit -m "feat(spin): hand back a second resolution keyed on the drawn winn
 Where pass 2 actually runs. The landed frame must be recomputed from the merged list — `planSpin.landing` was sampled from pass 1 and still shows the pre-swap labels, and landing on that frame would undo the trick at the exact moment it fires.
 
 **Files:**
-- Modify: `src/wheel/useSpin.ts`
-- Test: `src/wheel/useSpin.test.ts`
+- Modify: `src/spin/useSpin.ts`
+- Test: `src/spin/useSpin.test.ts`
 
 - [ ] **Step 1: Write the failing tests**
 
-Read `src/wheel/useSpin.test.ts` first — it has a full harness (`installHarness`, `renderSpin`) you should reuse. Add:
+Read `src/spin/useSpin.test.ts` first — it has a full harness (`installHarness`, `renderSpin`) you should reuse. Add:
 
 ```ts
   it('resolves late with the drawn winner and lands on the swapped frame', async () => {
@@ -696,12 +696,12 @@ Read `src/wheel/useSpin.test.ts` first — it has a full harness (`installHarnes
 
 - [ ] **Step 2: Run the tests to verify they fail**
 
-Run: `npx vitest run src/wheel/useSpin.test.ts`
+Run: `npx vitest run src/spin/useSpin.test.ts`
 Expected: FAIL — `resolveLate` is not a property of `SpinOverride`.
 
 - [ ] **Step 3: Implement**
 
-In `src/wheel/useSpin.ts`, extend `SpinOverride`:
+In `src/spin/useSpin.ts`, extend `SpinOverride`:
 
 ```ts
   /**
@@ -730,7 +730,7 @@ Then replace the two remaining uses: the geometry track's guard and body must re
 
 - [ ] **Step 4: Run the tests to verify they pass**
 
-Run: `npx vitest run src/wheel/useSpin.test.ts`
+Run: `npx vitest run src/spin/useSpin.test.ts`
 Expected: PASS, including every pre-existing test — the no-`resolveLate` path must be unchanged.
 
 - [ ] **Step 5: Run the suite and typecheck**

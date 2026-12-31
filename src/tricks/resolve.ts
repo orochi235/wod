@@ -1,6 +1,6 @@
+import type { ColorState } from '../color/colors'
+import { assignColors, EMPTY_COLOR_STATE } from '../color/colors'
 import type { Composition, Origin } from '../compose/types'
-import type { ColorState } from '../wheel/colors'
-import { assignColors, EMPTY_COLOR_STATE } from '../wheel/colors'
 import type { Morph, Outage, Segment } from '../wheel/types'
 import { getRecipe } from './registry'
 import type { Trick } from './types'

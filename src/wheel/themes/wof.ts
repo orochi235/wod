@@ -1,7 +1,7 @@
 import type { Theme } from '../theme'
 
 /**
- * The named paints are `url(#…)` references into the `defs` block `Wheel.tsx`
+ * The named paints are `url(#…)` references into the `defs` block `WheelPaints.tsx`
  * renders. A gradient cannot be written as a custom property, so the token
  * chooses among them instead of describing one.
  */

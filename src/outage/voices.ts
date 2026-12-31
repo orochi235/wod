@@ -1,6 +1,6 @@
 import { keys, type Patch, type VoiceSpec } from '@msb235/blits'
 import { WHEEL, type WheelPose } from '../clock/motion'
-import type { OutagePlan } from '../wheel/outage'
+import type { OutagePlan } from '../spin/outage'
 import { blackoutKeyframes, blackoutMs } from './schedule'
 
 /** Over the spin from its start: lit, dark from the pop, lit again when the lights come back. */

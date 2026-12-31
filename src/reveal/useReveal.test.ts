@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { Landing } from '../wheel/useSpin'
+import type { Landing } from '../spin/useSpin'
 import { useReveal } from './useReveal'
 
 const WITH: Landing = {

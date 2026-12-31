@@ -2,7 +2,7 @@ import { PropertyPanel, PropertyRow } from '@weasel-js/labkit'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { churn, MIN_CHURN_INTERVAL_MS } from '../feed/simulated'
 import type { SimulatedFeedConfig } from '../feed/types'
-import { cryptoRng } from '../wheel/selection'
+import { cryptoRng } from '../spin/selection'
 
 export type FeedPanelProps = {
   config: SimulatedFeedConfig

@@ -1,10 +1,10 @@
+import { wrapDeg } from './geometry'
+
 /** How far the arm is pushed by a peg directly under it. */
 export const MAX_DEFLECTION_DEG = 22
 
 /** How far past the hinge a peg still holds the arm up, in degrees of wheel rotation. */
 const REACH_DEG = 12
-
-const wrapDeg = (deg: number): number => ((deg % 360) + 360) % 360
 
 /** Where each peg is on screen, given how far the wheel has turned. */
 function screenAngles(rotationDeg: number, pegs: number[]): number[] {

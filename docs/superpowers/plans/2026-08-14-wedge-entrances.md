@@ -949,12 +949,12 @@ git commit -m "feat(wheel): give each wedge and the stage an animation handle"
 **Files:**
 - Create: `src/transition/useEnter.ts`
 - Test: `src/transition/useEnter.test.tsx`
-- Modify: `src/wheel/useSpin.ts:10` (export the constant)
+- Modify: `src/spin/useSpin.ts:10` (export the constant)
 - Modify: `src/wheel/Wheel.tsx` (call the hook)
 
 - [ ] **Step 1: Export the reduced-motion duration**
 
-In `src/wheel/useSpin.ts`, line 10, add the keyword:
+In `src/spin/useSpin.ts`, line 10, add the keyword:
 
 ```ts
 export const REDUCED_MOTION_MS = 300

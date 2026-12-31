@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { Rng } from '../wheel/selection'
+import type { Rng } from '../spin/selection'
 import { churn, itemsFor } from './simulated'
 import type { SimulatedFeedConfig } from './types'
 

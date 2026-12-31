@@ -1,4 +1,4 @@
-import { DARK_MS } from '../wheel/outage'
+import { DARK_MS } from '../spin/outage'
 
 /**
  * The show, cued to the passage it imitates: Eric Carmen, "Make Me Lose

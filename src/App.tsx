@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Banner } from './banner/Banner'
 import { type CreateBanner, useBanner } from './banner/useBanner'
 import { useMotionRoot } from './clock/motion'
+import type { ChooseColor } from './color/colors'
+import { hexNumber } from './color/hex'
 import { composeBase } from './compose/compose'
 import { requestFeeds, subscribeFeed } from './feed/bus'
 import type { FeedItem } from './feed/types'
@@ -19,17 +21,15 @@ import { Reveal } from './reveal/Reveal'
 import { useReveal } from './reveal/useReveal'
 import { resolveFont } from './slice/fonts/registry'
 import { resolveScriptedSpin } from './spin/resolve'
+import { cryptoRng, forced } from './spin/selection'
+import { useSpin } from './spin/useSpin'
 import { resolveTricks } from './tricks/resolve'
-import type { ChooseColor } from './wheel/colors'
 import { arcs } from './wheel/geometry'
-import { hexNumber } from './wheel/ink'
-import { cryptoRng, forced } from './wheel/selection'
 import { partOn, pegsOn } from './wheel/theme'
 import { styleOfTheme } from './wheel/themeStyle'
 import { flat } from './wheel/themes/flat'
 import { getTheme } from './wheel/themes/registry'
 import type { SpinConfig } from './wheel/types'
-import { useSpin } from './wheel/useSpin'
 import { Wheel } from './wheel/Wheel'
 import './App.css'
 
@@ -157,7 +157,7 @@ export function App({ chooseColor, createBanner, createFx, sample }: AppProps = 
   // whichever metal is chosen rather than replacing it.
   const banner = useBanner(landing, {
     fontUrl: resolveFont(undefined, theme.font).file,
-    tint: theme.tint === 'wedge' ? (hexNumber(landing?.winner.color) ?? undefined) : undefined,
+    tint: theme.tint === 'wedge' ? hexNumber(landing?.winner.color) : undefined,
     look: landing?.winner.look,
     corpus,
     create: createBanner,

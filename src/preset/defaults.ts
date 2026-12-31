@@ -1,4 +1,4 @@
-import { cryptoRng } from '../wheel/selection'
+import { cryptoRng } from '../spin/selection'
 import { sampleNames } from './fb94'
 import type { Preset } from './types'
 

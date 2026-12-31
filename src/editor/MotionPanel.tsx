@@ -1,7 +1,7 @@
 import { PropertyField, PropertyPanel, PropertyRow } from '@weasel-js/labkit'
 import { useLayoutEffect, useRef } from 'react'
 import type { Motion } from '../preset/types'
-import { DEFAULT_SETTLE_CURVE } from '../wheel/curve'
+import { DEFAULT_SETTLE_CURVE } from '../spin/curve'
 import type { Direction } from '../wheel/types'
 
 export type MotionPanelProps = {

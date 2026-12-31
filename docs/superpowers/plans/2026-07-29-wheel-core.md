@@ -18,13 +18,13 @@
 |---|---|
 | `src/wheel/types.ts` | Shared type definitions. No logic. |
 | `src/wheel/geometry.ts` | Weights → arcs → SVG paths, and the rotation ↔ pointer mapping. |
-| `src/wheel/selection.ts` | Choosing a winner from weighted candidates. |
-| `src/wheel/morph.ts` | Sampling morph keyframes and applying them to segments. |
+| `src/spin/selection.ts` | Choosing a winner from weighted candidates. |
+| `src/spin/morph.ts` | Sampling morph keyframes and applying them to segments. |
 | `src/wheel/label.ts` | Fitting label text into an arc. |
-| `src/wheel/spin.ts` | `planSpin` — ties selection + morphs + geometry into one pure result. |
+| `src/spin/spin.ts` | `planSpin` — ties selection + morphs + geometry into one pure result. |
 | `src/wheel/Wheel.tsx` | Static SVG rendering of a segment array. No animation. |
 | `src/wheel/Wheel.css` | All wheel styling. |
-| `src/wheel/useSpin.ts` | Thin animation shell around `planSpin`. Not unit tested. |
+| `src/spin/useSpin.ts` | Thin animation shell around `planSpin`. Not unit tested. |
 | `src/App.tsx` | Demo harness with hardcoded segments including the beer wedge. |
 
 Each math module is independently testable with no DOM. `useSpin.ts` is deliberately the only file containing untested code, and it is kept as thin as possible for that reason.
@@ -640,8 +640,8 @@ git commit -m "feat(wheel): map rotation to pointer position with inverse guaran
 The winner is chosen before any animation. Rigging is a strategy, not a special case, and a rig aimed at a segment with no weight silently falls back to a fair draw.
 
 **Files:**
-- Create: `src/wheel/selection.ts`
-- Test: `src/wheel/selection.test.ts`
+- Create: `src/spin/selection.ts`
+- Test: `src/spin/selection.test.ts`
 
 - [ ] **Step 1: Write the failing tests**
 
@@ -794,7 +794,7 @@ Expected: PASS, 9 tests.
 - [ ] **Step 5: Commit**
 
 ```bash
-git add src/wheel/selection.ts src/wheel/selection.test.ts
+git add src/spin/selection.ts src/spin/selection.test.ts
 git commit -m "feat(wheel): add weighted and forced selection strategies"
 ```
 
@@ -805,8 +805,8 @@ git commit -m "feat(wheel): add weighted and forced selection strategies"
 Morphs animate weight, color, label, and media during a spin. Weight and color interpolate; label and media step at their keyframe, because interpolating text is meaningless.
 
 **Files:**
-- Create: `src/wheel/morph.ts`
-- Test: `src/wheel/morph.test.ts`
+- Create: `src/spin/morph.ts`
+- Test: `src/spin/morph.test.ts`
 
 - [ ] **Step 1: Write the failing tests**
 
@@ -1080,7 +1080,7 @@ Expected: PASS, 16 tests.
 - [ ] **Step 5: Commit**
 
 ```bash
-git add src/wheel/morph.ts src/wheel/morph.test.ts
+git add src/spin/morph.ts src/spin/morph.test.ts
 git commit -m "feat(wheel): sample and apply mid-spin morphs"
 ```
 
@@ -1198,8 +1198,8 @@ git commit -m "feat(wheel): fit label text to arc width"
 This is where the design's central rule becomes executable: resolve landing weights, pick the winner against *those*, and compute a rotation that lands inside the winner's arc **in the landing geometry**. Everything animated is derived from this pure result.
 
 **Files:**
-- Create: `src/wheel/spin.ts`
-- Test: `src/wheel/spin.test.ts`
+- Create: `src/spin/spin.ts`
+- Test: `src/spin/spin.test.ts`
 
 - [ ] **Step 1: Write the failing tests**
 
@@ -1413,7 +1413,7 @@ Expected: PASS, 62 tests across 5 files.
 - [ ] **Step 6: Commit**
 
 ```bash
-git add src/wheel/spin.ts src/wheel/spin.test.ts
+git add src/spin/spin.ts src/spin/spin.test.ts
 git commit -m "feat(wheel): plan spins against the landing weight distribution"
 ```
 
@@ -1604,11 +1604,11 @@ git commit -m "feat(wheel): render segments as an SVG wheel"
 `useSpin` is the only untested file in the plan, so it stays thin: it calls `planSpin` for all decisions and does nothing but drive two animation tracks. jsdom does not implement the Web Animations API, which is why this is verified by eye rather than asserted.
 
 **Files:**
-- Create: `src/wheel/useSpin.ts`
+- Create: `src/spin/useSpin.ts`
 - Modify: `src/App.tsx`
 - Create: `src/App.css`
 
-- [ ] **Step 1: Write `src/wheel/useSpin.ts`**
+- [ ] **Step 1: Write `src/spin/useSpin.ts`**
 
 ```ts
 import type { RefObject } from 'react'
@@ -1852,7 +1852,7 @@ Run: `npm run dev`, open the printed URL, and confirm all of the following:
 - [ ] **Step 6: Commit**
 
 ```bash
-git add src/wheel/useSpin.ts src/App.tsx src/App.css
+git add src/spin/useSpin.ts src/App.tsx src/App.css
 git commit -m "feat(wheel): animate spins with a two-track rotation and morph loop"
 ```
 

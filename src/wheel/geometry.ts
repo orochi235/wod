@@ -98,11 +98,15 @@ export function concentricPath(start: number, end: number, radius: number): stri
   return `M ${x0} ${y0} A ${r} ${r} 0 ${largeArc} 1 ${x1} ${y1}`
 }
 
-const wrapTurn = (turn: number): number => {
+/** A turn brought into one revolution. JavaScript's % keeps the sign of the dividend. */
+export const wrapTurn = (turn: number): number => {
   let t = turn % 1
   if (t < 0) t += 1
   return t
 }
+
+/** The same angle in [0, 360). */
+export const wrapDeg = (deg: number): number => ((deg % 360) + 360) % 360
 
 export function angleToSegment(list: Arc[], turn: number): string | null {
   const t = wrapTurn(turn)

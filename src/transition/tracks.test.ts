@@ -1,8 +1,8 @@
 import { mix } from '@msb235/blits'
 import { describe, expect, it } from 'vitest'
 import { type WedgePose, wedgeKit } from '../clock/motion'
+import { REDUCED_MOTION_MS } from '../spin/useSpin'
 import type { Segment } from '../wheel/types'
-import { REDUCED_MOTION_MS } from '../wheel/useSpin'
 import {
   type AdvanceInput,
   advance,

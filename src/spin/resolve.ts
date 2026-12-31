@@ -1,20 +1,20 @@
+import type { ColorState } from '../color/colors'
+import { EMPTY_COLOR_STATE } from '../color/colors'
 import type { Composition, Origin } from '../compose/types'
 import type { BranchNode, Motion, ScriptedSpin, SpinModifier, Target } from '../preset/types'
 import { resolveTricks } from '../tricks/resolve'
 import { resolveTargets } from '../tricks/targets'
 import type { Trick } from '../tricks/types'
-import type { ColorState } from '../wheel/colors'
-import { EMPTY_COLOR_STATE } from '../wheel/colors'
-import { landingSegments } from '../wheel/morph'
-import type { Rng, SelectionStrategy } from '../wheel/selection'
-import { forced, weightedRandom } from '../wheel/selection'
 import type { Morph, Outage, Segment } from '../wheel/types'
+import { landingSegments } from './morph'
+import type { Rng, SelectionStrategy } from './selection'
+import { forced, weightedRandom } from './selection'
 
 /**
  * Not a cycle guard — branches embed their replacements inline, so the walk is a
  * strict descent and a cycle cannot be authored. This exists for corrupted or
  * hand-edited JSON arriving through import, matching the defensive posture in
- * `storage.ts` and `getRecipe`.
+ * `preset/read` and `getRecipe`.
  */
 export const MAX_DEPTH = 32
 

@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from 'vitest'
 import { WHEEL } from '../clock/motion'
 import { fakeMotion } from '../clock/testing'
-import { anglePatch } from './anglePatch'
+import { anglePatch } from '../spin/anglePatch'
+import type { RotationTrack } from '../spin/rotation'
+import { angleAt } from '../spin/trackAngle'
 import { MAX_DEFLECTION_DEG } from './flapper'
-import { angleAt } from './outage'
-import type { RotationTrack } from './rotation'
 import { trackFlapper } from './trackFlapper'
 
 /** 0° to `to` over `ms`, linear. */

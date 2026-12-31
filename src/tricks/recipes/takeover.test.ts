@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { wedgeIndexOf } from '../../compose/compose'
-import { landingSegments } from '../../wheel/morph'
+import { landingSegments } from '../../spin/morph'
 import type { Segment } from '../../wheel/types'
 import type { RecipeContext } from '../types'
 import { takeover, wedgeIdFor } from './takeover'

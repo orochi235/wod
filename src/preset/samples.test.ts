@@ -1,7 +1,7 @@
 import { LOOK_NAMES } from 'klieg'
 import { describe, expect, it } from 'vitest'
+import { wantsInverseInk } from '../color/ink'
 import { getSlice } from '../slice/registry'
-import { wantsInverseInk } from '../wheel/ink'
 import { getTheme } from '../wheel/themes/registry'
 import { getSample, SAMPLES } from './samples'
 import { parsePreset } from './storage'

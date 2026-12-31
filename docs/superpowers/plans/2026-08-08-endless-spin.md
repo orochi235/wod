@@ -32,8 +32,8 @@ Four numbers, parsed from whatever a stored preset carries. Nothing else changes
 
 **Files:**
 - Modify: `src/wheel/types.ts` (add the `Curve` type)
-- Create: `src/wheel/curve.ts`
-- Create: `src/wheel/curve.test.ts`
+- Create: `src/spin/curve.ts`
+- Create: `src/spin/curve.test.ts`
 
 - [ ] **Step 1: Add the `Curve` type**
 
@@ -46,7 +46,7 @@ export type Curve = [number, number, number, number]
 
 - [ ] **Step 2: Write the failing test**
 
-Create `src/wheel/curve.test.ts`:
+Create `src/spin/curve.test.ts`:
 
 ```ts
 import { describe, expect, it } from 'vitest'
@@ -144,12 +144,12 @@ describe('cssCurve', () => {
 
 - [ ] **Step 3: Run the test to verify it fails**
 
-Run: `npx vitest run src/wheel/curve.test.ts`
+Run: `npx vitest run src/spin/curve.test.ts`
 Expected: FAIL — `Failed to resolve import "./curve"`.
 
 - [ ] **Step 4: Write the implementation**
 
-Create `src/wheel/curve.ts`:
+Create `src/spin/curve.ts`:
 
 ```ts
 import type { Curve } from './types'
@@ -215,14 +215,14 @@ export function cssCurve([x1, y1, x2, y2]: Curve): string {
 
 - [ ] **Step 5: Run the test to verify it passes**
 
-Run: `npx vitest run src/wheel/curve.test.ts`
+Run: `npx vitest run src/spin/curve.test.ts`
 Expected: PASS, 15 tests.
 
 - [ ] **Step 6: Commit**
 
 ```bash
 npm run check
-git add src/wheel/curve.ts src/wheel/curve.test.ts src/wheel/types.ts
+git add src/spin/curve.ts src/spin/curve.test.ts src/wheel/types.ts
 git commit -m "feat(wheel): store easings as control points, not CSS strings"
 ```
 
@@ -234,8 +234,8 @@ The whole design in one pure function. It does not know about React, the mutex, 
 
 **Files:**
 - Modify: `src/wheel/types.ts` (add the `Settle` type)
-- Create: `src/wheel/rotation.ts`
-- Create: `src/wheel/rotation.test.ts`
+- Create: `src/spin/rotation.ts`
+- Create: `src/spin/rotation.test.ts`
 
 - [ ] **Step 1: Add the `Settle` type**
 
@@ -248,7 +248,7 @@ export type Settle = { ms: number; curve: Curve }
 
 - [ ] **Step 2: Write the failing test**
 
-Create `src/wheel/rotation.test.ts`:
+Create `src/spin/rotation.test.ts`:
 
 ```ts
 import { describe, expect, it } from 'vitest'
@@ -413,12 +413,12 @@ describe('rotationTrack', () => {
 
 - [ ] **Step 3: Run the test to verify it fails**
 
-Run: `npx vitest run src/wheel/rotation.test.ts`
+Run: `npx vitest run src/spin/rotation.test.ts`
 Expected: FAIL — `Failed to resolve import "./rotation"`.
 
 - [ ] **Step 4: Write the implementation**
 
-Create `src/wheel/rotation.ts`:
+Create `src/spin/rotation.ts`:
 
 ```ts
 import { DEFAULT_SETTLE_CURVE, cssCurve, initialSlope, isSettleCurve } from './curve'
@@ -520,14 +520,14 @@ export function rotationTrack(
 
 - [ ] **Step 5: Run the test to verify it passes**
 
-Run: `npx vitest run src/wheel/rotation.test.ts`
+Run: `npx vitest run src/spin/rotation.test.ts`
 Expected: PASS, 11 tests. If "hands the settle exactly the speed the cruise was holding" fails, the solve is wrong — do not loosen the tolerance.
 
 - [ ] **Step 6: Commit**
 
 ```bash
 npm run check
-git add src/wheel/rotation.ts src/wheel/rotation.test.ts src/wheel/types.ts
+git add src/spin/rotation.ts src/spin/rotation.test.ts src/wheel/types.ts
 git commit -m "feat(wheel): solve the rotation track for speed continuity"
 ```
 
@@ -544,8 +544,8 @@ The type flip. It has to be one commit: `easing` changes shape in two type modul
 - Modify: `src/preset/defaults.ts:49-57`
 - Modify: `src/App.tsx:54-63`, `:79-92`
 - Modify: `src/editor/Editor.tsx:103-112`
-- Modify: `src/wheel/useSpin.ts:126-129` (serialize the curve for the animator)
-- Test: `src/preset/storage.test.ts`, `src/wheel/spin.test.ts:24-30`, `src/wheel/useSpin.test.ts:41-47` and `:403-432`, `src/spin/resolve.test.ts:38-41`, `:123`, `:145`
+- Modify: `src/spin/useSpin.ts:126-129` (serialize the curve for the animator)
+- Test: `src/preset/storage.test.ts`, `src/spin/spin.test.ts:24-30`, `src/spin/useSpin.test.ts:41-47` and `:403-432`, `src/spin/resolve.test.ts:38-41`, `:123`, `:145`
 
 - [ ] **Step 1: Change the two type modules**
 
@@ -723,7 +723,7 @@ In `src/editor/Editor.tsx`, the `spinConfig` memo:
   )
 ```
 
-And in `src/wheel/useSpin.ts`, serialize at the one place that still wants a string — the Web Animations API. Add the import:
+And in `src/spin/useSpin.ts`, serialize at the one place that still wants a string — the Web Animations API. Add the import:
 
 ```ts
 import { cssCurve } from './curve'
@@ -743,7 +743,7 @@ This is a stopgap that Task 4 replaces wholesale; without it the flip does not t
 
 - [ ] **Step 5: Update the fixtures the flip breaks**
 
-`src/wheel/spin.test.ts`, in the `config` literal:
+`src/spin/spin.test.ts`, in the `config` literal:
 
 ```ts
   easing: 'cubic-bezier(0.1, 0.8, 0.2, 1)',
@@ -753,7 +753,7 @@ becomes
   easing: [0.1, 0.8, 0.2, 1],
 ```
 
-`src/wheel/useSpin.test.ts`, in the `MORPHING` literal (the `Morph` fixtures above it keep their `easing: 'easeIn'` — `Morph.easing` is an `EasingName` and is untouched by this work):
+`src/spin/useSpin.test.ts`, in the `MORPHING` literal (the `Morph` fixtures above it keep their `easing: 'easeIn'` — `Morph.easing` is an `EasingName` and is untouched by this work):
 
 ```ts
   easing: 'cubic-bezier(0.1, 0.8, 0.2, 1)',
@@ -968,12 +968,12 @@ git commit -m "feat(preset): store motion curves as control points and author a 
 The angle arithmetic leaves the hook. What is left behind is the mutex, the morph tick, and the lifecycle — none of which this task touches.
 
 **Files:**
-- Modify: `src/wheel/useSpin.ts:108-131`, `:157-160`
-- Test: `src/wheel/useSpin.test.ts`
+- Modify: `src/spin/useSpin.ts:108-131`, `:157-160`
+- Test: `src/spin/useSpin.test.ts`
 
 - [ ] **Step 1: Write the failing tests**
 
-Add to `src/wheel/useSpin.test.ts`. First, a fixture next to the existing `PLAIN`:
+Add to `src/spin/useSpin.test.ts`. First, a fixture next to the existing `PLAIN`:
 
 ```ts
 const SETTLING: SpinConfig = { ...PLAIN, settle: { ms: 1000, curve: [0.33, 1, 0.68, 1] } }
@@ -1032,12 +1032,12 @@ Then these tests inside `describe('useSpin', …)`:
 
 - [ ] **Step 2: Run the tests to verify they fail**
 
-Run: `npx vitest run src/wheel/useSpin.test.ts`
+Run: `npx vitest run src/spin/useSpin.test.ts`
 Expected: FAIL — three failures, each reporting 2 keyframes where 3 were expected (the hook still builds its own pair and ignores `settle`).
 
 - [ ] **Step 3: Hand the rotation to `rotationTrack`**
 
-In `src/wheel/useSpin.ts`, swap Task 3's stopgap import for this one — `cssCurve` has no other caller here, and `noUnusedLocals` will fail the build if it stays:
+In `src/spin/useSpin.ts`, swap Task 3's stopgap import for this one — `cssCurve` has no other caller here, and `noUnusedLocals` will fail the build if it stays:
 
 ```ts
 import { rotationTrack } from './rotation'
@@ -1079,7 +1079,7 @@ with:
 
 - [ ] **Step 4: Run the tests to verify they pass**
 
-Run: `npx vitest run src/wheel/useSpin.test.ts`
+Run: `npx vitest run src/spin/useSpin.test.ts`
 Expected: PASS, all tests including the pre-existing direction and revolution tests — those exercise the no-settle path, which `rotationTrack` reproduces keyframe for keyframe.
 
 - [ ] **Step 5: Run the whole suite**
@@ -1091,7 +1091,7 @@ Expected: PASS.
 
 ```bash
 npm run check
-git add src/wheel/useSpin.ts src/wheel/useSpin.test.ts
+git add src/spin/useSpin.ts src/spin/useSpin.test.ts
 git commit -m "feat(wheel): animate the solved rotation track"
 ```
 

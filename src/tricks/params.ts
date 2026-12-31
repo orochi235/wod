@@ -43,6 +43,15 @@ export function readEasing(
     : fallback
 }
 
+/** A slider's param, held to the slider's own ends: a stored value was never dragged there. */
+export function readSlider(
+  params: TrickParams,
+  field: { key: string; min: number; max: number },
+  fallback: number,
+): number {
+  return Math.min(field.max, Math.max(field.min, readNumber(params, field.key, fallback)))
+}
+
 /** Clamps to 0..1, which every timing parameter needs. */
 export function readUnit(params: TrickParams, key: string, fallback: number): number {
   return Math.min(1, Math.max(0, readNumber(params, key, fallback)))

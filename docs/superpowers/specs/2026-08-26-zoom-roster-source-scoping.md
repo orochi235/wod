@@ -15,7 +15,7 @@ proves a second source works end to end.
 ## What has to be built
 
 A twin of `src/meet/` (REST client, auth, identity mapping, one-poll roster),
-a twin of `MeetPanel.tsx`, a `kind: 'zoom'` branch in `storage.ts`, and the two
+a twin of `MeetPanel.tsx`, a `kind: 'zoom'` branch in `preset/read/feeds.ts`, and the two
 `feed.kind` switches in `Editor.tsx`.
 
 There is no adapter socket to plug into. `Feed.subscribe` in `feed/types.ts` is

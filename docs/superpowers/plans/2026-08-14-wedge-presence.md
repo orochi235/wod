@@ -25,7 +25,7 @@
 | `src/transition/transitions/shrink.ts` | *new* — the transition that declares `hold`. |
 | `src/transition/types.ts` | `hold` on `PresentationKeyframe`, `moment` on `TransitionContext`, `moments` on `Transition`. |
 | `src/transition/css.ts` | unchanged in shape; gains a presence-to-style emitter beside the keyframe one. |
-| `src/wheel/morph.ts` | drops its private `bracket` for the shared one. |
+| `src/spin/morph.ts` | drops its private `bracket` for the shared one. |
 | `src/wheel/Wheel.tsx` | renders a draw list instead of computing arcs itself. |
 | `src/editor/TransitionPanel.tsx` | arms a transition per moment rather than only `enter`. |
 | `src/transition/useEnter.ts` | deleted in Task 7. |
@@ -41,7 +41,7 @@ before there are two copies.
 **Files:**
 - Create: `src/keyframes/bracket.ts`
 - Create: `src/keyframes/bracket.test.ts`
-- Modify: `src/wheel/morph.ts`
+- Modify: `src/spin/morph.ts`
 
 - [ ] **Step 1: Write the failing test**
 
@@ -129,7 +129,7 @@ Expected: PASS, 5 tests.
 
 - [ ] **Step 5: Point morph.ts at the shared copy**
 
-In `src/wheel/morph.ts`, add the import at the top of the import block:
+In `src/spin/morph.ts`, add the import at the top of the import block:
 
 ```ts
 import { bracket } from '../keyframes/bracket'
@@ -143,7 +143,7 @@ Then delete the whole private `bracket` function — the one whose signature is
 
 - [ ] **Step 6: Run the morph tests to verify nothing moved**
 
-Run: `npx vitest run src/wheel/morph.test.ts`
+Run: `npx vitest run src/spin/morph.test.ts`
 Expected: PASS, no test changes. This is a pure refactor; a failure here means
 the signature was loosened wrongly, not that behavior was meant to change.
 
@@ -155,7 +155,7 @@ Expected: PASS, all files.
 - [ ] **Step 8: Commit**
 
 ```bash
-git add src/keyframes/bracket.ts src/keyframes/bracket.test.ts src/wheel/morph.ts
+git add src/keyframes/bracket.ts src/keyframes/bracket.test.ts src/spin/morph.ts
 git commit -m "refactor(keyframes): share the bracket search between morphs and transitions"
 ```
 

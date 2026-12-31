@@ -32,7 +32,7 @@
   feature is done and the flag is removed.
 - **An audio layer**, not yet designed. The clicker (`src/wheel/flapperAudio.ts`) and the outage
   (`src/outage/fx.ts`, plus magicsmoke's overlay) each make sound on their own, and `Reveal.sound`, a URL that
-  `storage.ts` parses and persists, is never played. What a layer has to settle:
+  `preset/read/wedges.ts` parses and the preset keeps, is never played. What a layer has to settle:
   - **One context, one owner.** The clicker and the outage each build an `AudioContext` and hold their own mute
     state. Whoever owns the context has to sit above both.
   - **Synthesis and samples together.** `Reveal.sound` needs loading, caching, and failing quietly when a sample
